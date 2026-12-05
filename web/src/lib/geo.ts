@@ -1,4 +1,5 @@
 import type { LatLng } from '../types';
+import type { Lang } from '../i18n';
 
 export function metres(a: LatLng, b: LatLng): number {
   const R = 6371000;
@@ -9,8 +10,13 @@ export function metres(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-export const prettyDistance = (m?: number) =>
-  m == null ? '' : m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0)} km`;
+export const prettyDistance = (m?: number, lang: Lang = 'en') => {
+  if (m == null) return '';
+  if (lang === 'zh') {
+    return m < 950 ? `${Math.round(m / 10) * 10} 米` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0)} 公里`;
+  }
+  return m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0)} km`;
+};
 
 /** Web Mercator, 256 px world at zoom 0. */
 export function project({ lat, lng }: LatLng) {

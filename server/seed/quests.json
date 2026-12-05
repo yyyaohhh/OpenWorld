@@ -101,5 +101,474 @@
         { "title": "Read the shopfronts", "description": "Walk one side street and note a trade still being practised here that was here before the tourists.", "type": "observe", "criteria": "Player has walked a side street and observed an established local trade.", "required": false }
       ]
     }
+  },
+  "seed:colosseum": {
+    "story": "Look closely at the travertine piers all around the outer wall and you will see hundreds of deep rectangular holes gouged into the stone. For centuries Romans blamed invading barbarians, until historians traced the real culprits: medieval stone-robbers prying out three hundred tonnes of iron clamps that held the Flavian Amphitheatre together without mortar.\n\nEmperor Vespasian began building the arena around AD 70 on the drained lakebed of Nero's despised Golden House, handing private imperial pleasure-ground back to the public. Completed under Titus in AD 80, it seated roughly fifty thousand spectators by social rank and later served as housing, workshops, a fortress for the Frangipani family, and a quarry for Renaissance palaces.\n\nStand along the public plaza outside the northern curve where the outer ring still rises four storeys high, and find the carved Roman numerals above the ground-level arches — the original ticket gate numbers from nineteen centuries ago.",
+    "sources": [
+      { "title": "Parco Archeologico del Colosseo", "uri": "https://colosseo.it/en/" },
+      { "title": "UNESCO World Heritage: Historic Centre of Rome", "uri": "https://whc.unesco.org/en/list/91/" }
+    ],
+    "quest": {
+      "title": "Three Hundred Tonnes Of Iron",
+      "intro": "The building in front of you is swiss-cheesed with holes that have nothing to do with gladiators. Walk the public perimeter and read the stone like a ledger of who took what.",
+      "difficulty": "standard",
+      "minutes": 35,
+      "tasks": [
+        { "title": "Reach the Flavian valley", "description": "Arrive at Piazza del Colosseo on public ground and check in.", "type": "gps", "criteria": "Player is within the arrival radius of the Colosseum.", "required": true },
+        { "title": "Read the field notes", "description": "Find out why the travertine blocks are pockmarked with rectangular cavities.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the clamp holes or arch numerals", "description": "From the public piazza outside, photograph the travertine arches showing either the rectangular iron-clamp holes or a carved Roman numeral above an entrance.", "type": "photo", "criteria": "The photo shows weathered Roman travertine stone arches or piers of the Colosseum outdoors, with visible cavities in the stonework or carved numerals above an arch.", "required": true },
+        { "title": "What lay here before AD 70?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "What occupied this valley immediately before Vespasian built the amphitheatre?", "options": ["The artificial lake of Nero's Golden House", "Julius Caesar's cavalry barracks", "The older wooden Circus Flaminius", "A salt warehouse along the Tiber"], "answerIndex": 0, "required": false },
+        { "title": "Count the classical orders", "description": "Look up the surviving outer wall from bottom to top and note how the column styles change on each storey.", "type": "observe", "criteria": "Player has observed the stacked column orders on the exterior facade.", "required": false }
+      ]
+    }
+  },
+  "seed:sensoji": {
+    "story": "According to temple chronicle, Sensō-ji began on 18 March 628 when two brothers, Hinokuma Hamanari and Takenari, hauled a tiny golden statue of Kannon out of the Sumida River in their fishing nets — and could not throw it back no matter how many times they tried. Their village headman enshrined it in his own house, making this Tokyo's oldest Buddhist temple.\n\nTokugawa Ieyasu named Sensō-ji prayer temple of the shogunate when Edo was still a marshy castle town, drawing merchants, theatres and teahouses to Asakusa. Almost every timber building you see today was rebuilt in ferroconcrete during the 1950s with donations from across Japan after the firebombing of 10 March 1945 burned the complex to ash — except the eastern gate, Nitenmon, erected in 1618.\n\nStand before Kaminarimon or Hōzōmon and look underneath the giant red paper lantern: carved into its wooden base is a dragon put there to summon rain against fire.",
+    "sources": [
+      { "title": "Sensō-ji Official History", "uri": "https://www.senso-ji.jp/english/" },
+      { "title": "Tokyo Metropolitan Government Heritage", "uri": "https://www.bunka.metro.tokyo.lg.jp/" }
+    ],
+    "quest": {
+      "title": "The Dragon Under The Lantern",
+      "intro": "Millions walk straight under the giant red lantern looking forward at the main hall. Stand still on the public approach and look straight up underneath the lantern's wooden rim instead.",
+      "difficulty": "easy",
+      "minutes": 30,
+      "tasks": [
+        { "title": "Arrive at Asakusa", "description": "Reach the public precinct of Sensō-ji in Asakusa and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Sensō-ji.", "required": true },
+        { "title": "Read the field notes", "description": "Learn how two fishermen started Tokyo's oldest temple and which gate survived 1945.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the lantern's carved base", "description": "From the public walkway, tilt your camera upward to photograph the carved wooden underside of one of Sensō-ji's giant red chochin lanterns.", "type": "photo", "criteria": "The photo shows a large Japanese red paper lantern or gate lantern from below or close angle, revealing wood carving or structural detail at its base, without close-ups of worshippers.", "required": true },
+        { "title": "Which structure survived the 1945 bombing?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Which historic structure at Sensō-ji survived the March 1945 air raid?", "options": ["The 1618 eastern gate, Nitenmon", "The five-storey pagoda", "The original Kaminarimon gate", "Tokugawa Ieyasu's bell tower"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:montmartre": {
+    "story": "Why is Sacré-Cœur blindingly white beside every soot-grey limestone facade in Paris? Its architects chose Château-Landon travertine from Seine-et-Marne: whenever rainwater hits the stone, it exudes calcite, bleaching itself whiter with every storm.\n\nBefore Montmartre was annexed by Paris in 1860, this hill lay outside the city tax wall, which made wine untaxed and cheap — drawing windmills, cabarets, quarrymen and broke painters. Gypsum dug out of galleries beneath your feet gave the English language the word 'plaster of Paris', and in March 1871 cannons parked on this summit sparked the Paris Commune. The basilica itself was voted by the National Assembly in 1873 and completed in 1914.\n\nWalk the public terrace in front of the basilica and compare the chalk-white Château-Landon stone of the porch with the darker city limestone of the steps and retaining walls below.",
+    "sources": [
+      { "title": "Basilique du Sacré-Cœur de Montmartre", "uri": "https://www.sacre-coeur-montmartre.com/en/" },
+      { "title": "Musée de Montmartre", "uri": "https://museedemontmartre.fr/en/" }
+    ],
+    "quest": {
+      "title": "The Stone That Washes Itself",
+      "intro": "You are standing on top of hollow gypsum mines and an old tax loophole. Look at the stone of the basilica above you and find out why Paris smog has never managed to turn it grey.",
+      "difficulty": "standard",
+      "minutes": 30,
+      "tasks": [
+        { "title": "Climb the Butte Montmartre", "description": "Reach the public square at the summit of Montmartre and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Montmartre.", "required": true },
+        { "title": "Read the field notes", "description": "Discover what mineral lies beneath the hill and why the basilica stays white.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the white travertine facade", "description": "From the public parvis outside, photograph an architectural detail of Sacré-Cœur's white Château-Landon stonework.", "type": "photo", "criteria": "The photo shows pale white stone arches, domes, carvings or masonry of Sacré-Cœur from outside on public ground.", "required": true },
+        { "title": "What mineral mined under Montmartre named a building material?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Quarries under Montmartre supplied which material known worldwide?", "options": ["Gypsum for plaster of Paris", "Carrara marble", "Blue slate for Mansard roofs", "Pozzolana volcanic cement"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:central-park": {
+    "story": "Nothing in Central Park is natural — not the lakes, not the meadows, and not even the soil, which was carted in by the tens of thousands of wagonloads after Calvert Vaux and Frederick Law Olmsted won the 1858 Greensward design competition. Only the dark Manhattan schist bedrock pushing through the turf is older than the city.\n\nBethesda Terrace was built in the 1860s as the park's social heart, carved in warm New Brunswick sandstone by Jacob Wrey Mould. Inside its lower arcade, nearly sixteen thousand encaustic ceramic tiles made by Minton & Co. in Stoke-on-Trent were hung **upside down** on the ceiling — the only ceiling in the world tiled with floor tiles. Above the fountain stands Emma Stebbins's 1873 Angel of the Waters, celebrating the Croton Aqueduct bringing clean water to New York.\n\nStep into the public arcade under the roadway and look straight up at the brass rods holding the Minton ceiling panels in place.",
+    "sources": [
+      { "title": "Central Park Conservancy: Bethesda Terrace", "uri": "https://www.centralparknyc.org/locations/bethesda-terrace" },
+      { "title": "NYC Landmarks Preservation Commission", "uri": "https://www.nyc.gov/site/lpc/" }
+    ],
+    "quest": {
+      "title": "Floor Tiles On The Ceiling",
+      "intro": "Every meadow around you was engineered with dynamite and wheelbarrows. Walk down the grand sandstone stairs at 72nd Street and look up inside the tunnel where nobody expects a floor.",
+      "difficulty": "easy",
+      "minutes": 30,
+      "tasks": [
+        { "title": "Reach Bethesda Terrace", "description": "Arrive at Bethesda Terrace in Central Park and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Bethesda Terrace.", "required": true },
+        { "title": "Read the field notes", "description": "Learn who sculpted the fountain and why floor tiles hang overhead.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the tiled ceiling or carved sandstone", "description": "Photograph either the patterned Minton tile ceiling inside the public arcade or Jacob Wrey Mould's carved sandstone balustrades.", "type": "photo", "criteria": "The photo shows ornate geometric ceiling tiles in an arched passage or carved sandstone staircase/balustrade details at Bethesda Terrace.", "required": true },
+        { "title": "What infrastructure did the Angel of the Waters celebrate?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Emma Stebbins's 1873 fountain commemorates the opening of what?", "options": ["The Croton Aqueduct bringing clean water to NYC", "The Erie Canal", "The Brooklyn Bridge", "Manhattan's first steam ferry"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:tower-bridge": {
+    "story": "Tourists routinely call this London Bridge, and first-time visitors take its Gothic stone towers for medieval masonry. In fact Tower Bridge opened in 1894, and the stone is purely a decorative raincoat wrapped around more than eleven thousand tonnes of Victorian steelwork so it would match the Tower of London next door.\n\nHorace Jones and John Wolfe Barry engineered a double bascule bridge whose two thousand-tonne counterweighted leaves could swing open in sixty seconds for tall ships entering the Pool of London. Until 1976 the bridge was driven by coal-fired steam pumping engines pressurising hydraulic accumulators underneath the south pier.\n\nWalk onto the public riverside promenade on the south bank or along the bridge footway and spot the riveted steel lattice and blue-and-white painted suspension chains bolted into the granite piers.",
+    "sources": [
+      { "title": "Tower Bridge Official History", "uri": "https://www.towerbridge.org.uk/discover/history" },
+      { "title": "Historic England Listed Buildings", "uri": "https://historicengland.org.uk/" }
+    ],
+    "quest": {
+      "title": "A Victorian Steel Skeleton",
+      "intro": "The medieval castle towers ahead of you are less than 135 years old, and the stonework does none of the lifting. Find the Victorian ironwork doing the real job.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Reach the Pool of London", "description": "Arrive at the Thames riverside beside Tower Bridge and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Tower Bridge.", "required": true },
+        { "title": "Read the field notes", "description": "Find out what hides inside the Gothic stone towers and what powered the bridge until 1976.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph steel meeting stone", "description": "From the public walkway or riverbank, photograph where the painted steel chains or girders meet the stone towers of Tower Bridge.", "type": "photo", "criteria": "The photo shows Tower Bridge outdoors with its painted blue/white steel suspension elements or girders joining the Gothic stone towers.", "required": true },
+        { "title": "What powered Tower Bridge's bascules until 1976?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "How were the lifting leaves of Tower Bridge originally powered?", "options": ["Steam-driven hydraulic accumulators", "Tidal waterwheels under the piers", "Counterweights filled with Thames gravel", "Hand-cranked cast-iron winches"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:giza": {
+    "story": "The Great Sphinx was not stacked up out of quarried blocks like the pyramids behind it — it was carved downward straight into the living Mokattam limestone bedrock left behind after Old Kingdom quarrymen cut stone for Khafre's complex around 2500 BC. Because it sits in a quarry hollow, desert wind buried it to the neck again and again.\n\nBetween its front paws stands the granite Dream Stele of Pharaoh Thutmose IV, recording how the young prince fell asleep in the shadow of the Sphinx's head — all that poked above the sand in 1400 BC — and excavated the monument in exchange for the crown. Look closely at the paws and lower flanks and you can read four thousand years of repairs layered in smaller limestone blocks from New Kingdom, Roman and modern restorations.\n\nFrom the public viewing terrace, compare the weathered natural rock strata across the Sphinx's body with the neat courses of repair bricks wrapping its paws.",
+    "sources": [
+      { "title": "Egyptian Ministry of Tourism and Antiquities", "uri": "https://egymonuments.gov.eg/" },
+      { "title": "UNESCO World Heritage: Memphis and its Necropolis", "uri": "https://whc.unesco.org/en/list/86/" }
+    ],
+    "quest": {
+      "title": "Carved Down Into Bedrock",
+      "intro": "The pyramids behind you were built upward block by block; the guardian in front of you was subtracted from a quarry pit. Look for the geological layers running right across its chest.",
+      "difficulty": "expedition",
+      "minutes": 40,
+      "tasks": [
+        { "title": "Arrive at the Giza Plateau", "description": "Reach the Giza Plateau viewing area and check in.", "type": "gps", "criteria": "Player is within the arrival radius of the Great Sphinx.", "required": true },
+        { "title": "Read the field notes", "description": "Learn why the Sphinx spent most of history buried to its chin.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the layered limestone", "description": "From the public viewing platform, photograph the Great Sphinx showing the horizontal erosion bands in its bedrock body or the smaller masonry blocks along its paws.", "type": "photo", "criteria": "The photo shows the Great Sphinx of Giza outdoors with visible horizontal limestone strata or masonry blocks on its paws, not a screen or postcard.", "required": true },
+        { "title": "Whose stele stands between the Sphinx's paws?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Which pharaoh placed the Dream Stele between the paws after clearing away the desert sand?", "options": ["Thutmose IV", "Ramesses II", "Tutankhamun", "Ptolemy I"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:sydney-opera": {
+    "story": "For four years after Jørn Utzon won the 1957 design competition with loose charcoal sketches, engineers could not figure out how to build his billowing white roof shells without bankrupting New South Wales. In 1961 Utzon suddenly realised every single shell could be sliced as triangles from the surface of one imaginary sphere of radius 75.2 metres, letting ribs be cast from shared moulds.\n\nLong before Utzon's podium rose on Bennelong Point, the Gadigal people of the Eora Nation knew this tidal headland as Tubowgule — 'where the knowledge waters meet' — covered in middens of oyster shells that early colonists burned for lime mortar. Look closely at the roof from the public forecourt: it is not painted white at all, but clad in more than a million Swedish ceramic tiles in two alternating textures, glossy white and matte cream, so the shells glow without blinding sailors on the harbour.\n\nWalk up the monumental forecourt steps on public ground and inspect the chevron pattern of those two tile glazes up close.",
+    "sources": [
+      { "title": "Sydney Opera House: Our Story", "uri": "https://www.sydneyoperahouse.com/our-story" },
+      { "title": "UNESCO World Heritage: Sydney Opera House", "uri": "https://whc.unesco.org/en/list/166/" }
+    ],
+    "quest": {
+      "title": "Pieces Of One Sphere",
+      "intro": "From across the harbour the shells look like smooth white canvas. Walk right up to Bennelong Point and see the geometry — and the million Swedish tiles — that solved an impossible roof.",
+      "difficulty": "standard",
+      "minutes": 30,
+      "tasks": [
+        { "title": "Stand on Tubowgule", "description": "Reach Bennelong Point on the public forecourt of the Sydney Opera House and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Bennelong Point.", "required": true },
+        { "title": "Read the field notes", "description": "Discover the geometric breakthrough of 1961 and why the shells aren't pure white.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the Swedish tile chevrons", "description": "From the public podium walkways, photograph the ceramic tile chevrons covering one of the Opera House's curved shells.", "type": "photo", "criteria": "The photo shows the curved tiled roof shell of the Sydney Opera House outdoors, revealing the geometric chevron pattern of ceramic tiles.", "required": true },
+        { "title": "How did Utzon make the shells buildable in 1961?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "What geometric shape allowed all the roof shells to share prefabricated rib moulds?", "options": ["Segments cut from a single sphere", "Inverted catenary chains", "Hyperbolic paraboloid saddles", "Elliptical ship hulls"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:unesco-angkor": {
+    "story": "Almost every Hindu temple in Cambodia faces east toward the rising sun. Angkor Wat alone faces west — the direction of sunset and Vishnu — turning its 190-metre moat and five lotus-bud towers into a stone diagram of the Hindu cosmos.\n\nBuilt in the early twelfth century under King Suryavarman II using sandstone rafted down from Mount Kulen forty kilometres away, its blocks were rubbed together with water and sand until they sat without a drop of mortar. Even after royal power shifted south, Angkor Wat was never abandoned to the jungle: sixteenth-century Buddhist monks kept tending its galleries.\n\nCross the public western causeway and inspect the tight, mortarless sandstone joints along the outer balustrade.",
+    "sources": [
+      { "title": "UNESCO World Heritage: Angkor", "uri": "https://whc.unesco.org/en/list/668/" },
+      { "title": "APSARA National Authority", "uri": "https://apsaraauthority.gov.kh/" }
+    ],
+    "quest": {
+      "title": "The Temple Facing Sunset",
+      "intro": "Every neighbouring sanctuary greets the dawn, yet this stone universe faces west across a rectangular ocean. Step onto the causeway and see how five million tonnes of sandstone hold together without mortar.",
+      "difficulty": "expedition",
+      "minutes": 45,
+      "tasks": [
+        { "title": "Reach the Western Causeway", "description": "Arrive at the western moat and causeway of Angkor Wat and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Angkor Wat.", "required": true },
+        { "title": "Read the field notes", "description": "Find out why Angkor Wat faces west and where its sandstone was quarried.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph sandstone carved without mortar", "description": "Photograph the lotus towers reflected in the moat or the dry-fitted sandstone naga balustrades along the causeway.", "type": "photo", "criteria": "The photo shows Angkor Wat's stone towers, moat causeway or carved sandstone balustrades outdoors.", "required": true },
+        { "title": "Where was Angkor Wat's sandstone quarried?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "From which quarry source forty kilometres away was Angkor Wat's stone floated down?", "options": ["Mount Kulen", "Tonlé Sap riverbed", "Mekong delta cliffs", "Cardamom granite quarries"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:unesco-kiyomizu": {
+    "story": "In Old Japanese, 'taking the plunge from the stage of Kiyomizu' meant staking everything on a bold decision. Stand beneath the thirteen-metre wooden veranda jutting out over the Mount Otowa ravine and you will not find a single iron nail holding its lattice of 139 zelkova pillars together.\n\nFounded in 778 around the pure triple spring of Otowa Waterfall and rebuilt in its present form in 1633 under Shogun Tokugawa Iemitsu, the hall uses traditional kakezukuri joinery — interlocking wooden wedges engineered to flex rather than snap when Kyoto shakes.\n\nFrom the public approach path or terrace, look underneath the main veranda at the grid of pegged zelkova beams bracing the hillside.",
+    "sources": [
+      { "title": "Kiyomizu-dera Official History", "uri": "https://www.kiyomizudera.or.jp/en/history/" },
+      { "title": "UNESCO World Heritage: Historic Monuments of Ancient Kyoto", "uri": "https://whc.unesco.org/en/list/688/" }
+    ],
+    "quest": {
+      "title": "One Hundred Pillars, Zero Nails",
+      "intro": "Above the maple ravine hangs a wooden stage built in 1633 without a single iron nail. Trace how Japanese carpenters wedged a temple onto a steep cliff.",
+      "difficulty": "standard",
+      "minutes": 35,
+      "tasks": [
+        { "title": "Climb Higashiyama to Kiyomizu", "description": "Arrive at the gates of Kiyomizu-dera in Kyoto and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Kiyomizu-dera.", "required": true },
+        { "title": "Read the field notes", "description": "Learn what wood and joinery hold the 1633 stage over the cliff.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the timber joinery or gate", "description": "Photograph either the interlocking wooden pillars beneath the Kiyomizu stage or the bright vermilion Niōmon gate at the entrance.", "type": "photo", "criteria": "The photo shows wooden temple pillars/joinery or the vermilion Niōmon gate at Kiyomizu-dera outdoors.", "required": true },
+        { "title": "Which timber forms the 139 pillars beneath the stage?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "What tree species was used for the giant pillars supporting Kiyomizu-dera's veranda?", "options": ["Zelkova (keyaki)", "Moso bamboo", "Red pine", "Ginkgo"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:unesco-mutianyu": {
+    "story": "Look closely at the battlements along Mutianyu and you will spot something unusual: crenels and arrow loops pierce **both** the northern outer wall and the southern inner wall, so Ming garrisons could fight raiders even if enemies slipped behind the ridge.\n\nFirst fortified under the Northern Qi in the sixth century and rebuilt in granite and kiln-fired brick in 1569 by General Qi Jiguang, Mutianyu guarded the mountain passes north-east of the Ming capital with twenty-two tightly spaced watchtowers in a single two-kilometre stretch.\n\nAlong the public walkway, examine the grey Ming bricks and granite foundation blocks hugging the razorback ridge.",
+    "sources": [
+      { "title": "UNESCO World Heritage: The Great Wall", "uri": "https://whc.unesco.org/en/list/438/" },
+      { "title": "Mutianyu Great Wall Official Site", "uri": "https://en.mutianyugreatwall.com/" }
+    ],
+    "quest": {
+      "title": "Battlements Facing Both Ways",
+      "intro": "Most fortress walls only expect danger from one side. On this Huairou ridgeline in 1569, General Qi Jiguang built crenellations facing north and south alike.",
+      "difficulty": "expedition",
+      "minutes": 45,
+      "tasks": [
+        { "title": "Arrive at Mutianyu", "description": "Reach the Mutianyu Great Wall sector in Huairou and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Mutianyu.", "required": true },
+        { "title": "Read the field notes", "description": "Discover why Mutianyu's parapets are crenellated on both sides.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the dual-sided parapet or watchtower", "description": "Photograph the stone-and-brick battlements or one of Qi Jiguang's watchtowers winding along the ridge.", "type": "photo", "criteria": "The photo shows Great Wall crenellated brickwork and watchtowers along a wooded mountain ridge.", "required": true },
+        { "title": "Which Ming general rebuilt Mutianyu in 1569?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Who led the 1569 granite-and-brick reconstruction of the Mutianyu Great Wall?", "options": ["General Qi Jiguang", "Admiral Zheng He", "General Yue Fei", "Prime Minister Zhang Juzheng"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:unesco-taj-mahal": {
+    "story": "Notice the four slender white minarets framing the Taj Mahal's marble plinth: each tower was deliberately built leaning slightly outward so that if an earthquake ever toppled them, they would fall into the gardens rather than onto the central tomb.\n\nCommissioned in 1631 by Mughal Emperor Shah Jahan for Mumtaz Mahal under chief architect Ustad Ahmad Lahauri, its Makrana marble came from Rajasthan while twenty-eight semi-precious stones — lapis lazuli, jade, carnelian and turquoise — were inlaid by hand in pietra dura floral arabesques.\n\nFrom the public charbagh garden paths, look at the calligraphy around the grand pishtaq arch: the upper letters are carved larger so the script looks uniform from ground level.",
+    "sources": [
+      { "title": "UNESCO World Heritage: Taj Mahal", "uri": "https://whc.unesco.org/en/list/252/" },
+      { "title": "Archaeological Survey of India: Taj Mahal", "uri": "https://asi.nic.in/" }
+    ],
+    "quest": {
+      "title": "Minarets Built To Lean Outward",
+      "intro": "Every line in front of you looks dead straight, yet seventeenth-century Mughal engineers tilted the towers and scaled the script to outsmart perspective and earthquakes.",
+      "difficulty": "standard",
+      "minutes": 35,
+      "tasks": [
+        { "title": "Enter the Tajganj Precinct", "description": "Arrive at the public grounds or viewing axis of the Taj Mahal and check in.", "type": "gps", "criteria": "Player is within the arrival radius of the Taj Mahal.", "required": true },
+        { "title": "Read the field notes", "description": "Learn the optical and seismic tricks built into Ustad Ahmad Lahauri's design.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the marble symmetry", "description": "From the public garden walkway or riverfront viewpoint, photograph the white Makrana marble dome and framing minarets.", "type": "photo", "criteria": "The photo shows the white marble dome and minarets or red-sandstone gateway of the Taj Mahal outdoors.", "required": true },
+        { "title": "Why were the four minarets tilted slightly outward?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Why did Mughal builders angle the Taj Mahal's minarets away from the central mausoleum?", "options": ["So they would fall away from the tomb in an earthquake", "To align with the summer solstice", "Because river silt settled unevenly", "To catch monsoon winds"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:unesco-acropolis": {
+    "story": "There is almost no straight horizontal or vertical line anywhere in the Parthenon. Its marble stylobate curves gently upward toward the middle by eleven centimetres, and every Doric column leans subtly inward — deliberate refinements called entasis so the temple does not appear to sag to the human eye.\n\nRaised on Athens' flat-topped limestone citadel in the 440s BC by architects Iktinos and Kallikrates under sculptor Phidias, the temple survived for two millennia as a treasury, church and mosque until a Venetian mortar shell ignited Ottoman gunpowder stored inside in 1687.\n\nFrom the public pedestrian promenade of Dionysiou Areopagitou or the hilltop paths, trace the Pentelic marble columns rising from the sheer rock.",
+    "sources": [
+      { "title": "UNESCO World Heritage: Acropolis, Athens", "uri": "https://whc.unesco.org/en/list/404/" },
+      { "title": "Acropolis Restoration Service (YSMA)", "uri": "https://www.ysma.gr/en/" }
+    ],
+    "quest": {
+      "title": "The Temple With No Straight Lines",
+      "intro": "To make marble look perfectly straight against the Attic sky, fifth-century-BC architects curved the floor and leaned every column inward.",
+      "difficulty": "standard",
+      "minutes": 35,
+      "tasks": [
+        { "title": "Reach the Acropolis Rock", "description": "Arrive at the Acropolis hill or its public pedestrian promenade and check in.", "type": "gps", "criteria": "Player is within the arrival radius of the Acropolis.", "required": true },
+        { "title": "Read the field notes", "description": "Learn why the Parthenon curves and what shattered its roof in 1687.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the Doric marble & citadel wall", "description": "Photograph the Parthenon's Pentelic marble columns or the fortified limestone walls of the Acropolis from public ground.", "type": "photo", "criteria": "The photo shows the Acropolis rock and classical Greek marble columns/ruins outdoors in Athens.", "required": true },
+        { "title": "What shattered the Parthenon in 1687?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "After standing intact for two thousand years, how was the Parthenon blown apart in 1687?", "options": ["A Venetian shell ignited stored gunpowder", "An eruption of Santorini", "A lightning strike on a bronze statue", "Quarrying for the Olympic stadium"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:unesco-stonehenge": {
+    "story": "Stonehenge was built with two completely different kinds of rock hauled from opposite directions around 2500 BC: twenty-five-tonne sarsen sandstones dragged from West Woods in Wiltshire, and smaller 'bluestones' brought more than 220 kilometres from the Preseli Hills in Wales.\n\nPrehistoric builders shaped those boulders like fine carpentry, carving mortise holes underneath horizontal lintels to snap onto protruding stone tenons atop the uprights, while tongue-and-groove joints locked the outer ring together aligned with the summer solstice sunrise and midwinter sunset.\n\nFrom the circular public path, spot a horizontal lintel still balanced on its stone mortise-and-tenon pegs.",
+    "sources": [
+      { "title": "UNESCO World Heritage: Stonehenge, Avebury and Associated Sites", "uri": "https://whc.unesco.org/en/list/373/" },
+      { "title": "English Heritage: Stonehenge History", "uri": "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/" }
+    ],
+    "quest": {
+      "title": "Woodworking Joints In Twenty-Tonne Rock",
+      "intro": "Four and a half millennia ago, Neolithic builders hauled Welsh bluestones across Britain and locked sandstone lintels overhead using woodworkers' pegs carved in rock.",
+      "difficulty": "standard",
+      "minutes": 30,
+      "tasks": [
+        { "title": "Arrive on Salisbury Plain", "description": "Reach the public perimeter path around Stonehenge and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Stonehenge.", "required": true },
+        { "title": "Read the field notes", "description": "Learn where the bluestones came from and how the lintels stay locked on top.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the sarsen trilithons", "description": "From the public footpath, photograph the upright sarsen stones and horizontal lintels without crossing any rope barrier.", "type": "photo", "criteria": "The photo shows Stonehenge's standing stones and horizontal lintels outdoors on grassy Salisbury Plain.", "required": true },
+        { "title": "Where were Stonehenge's bluestones quarried?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "More than 220 km away, which hills supplied Stonehenge's smaller bluestones?", "options": ["The Preseli Hills in Wales", "The White Cliffs of Dover", "Dartmoor in Devon", "The Scottish Highlands"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:unesco-statue-liberty": {
+    "story": "The Statue of Liberty's green skin is barely the thickness of two stacked coins — 2.4 millimetres of hand-hammered copper sheets — yet she sways calmly in New York Harbor gales because Gustave Eiffel designed an elastic wrought-iron pylon inside her before he built his Paris tower.\n\nSculpted by Frédéric Auguste Bartholdi as a gift from the people of France and dedicated in October 1886 atop Richard Morris Hunt's granite pedestal inside star-shaped Fort Wood, the statue was brown shiny copper for her first twenty years before sea air oxidised it to protective verdigris.\n\nFrom the public promenade around Liberty Island, trace the eleven-pointed granite bastions of old Fort Wood beneath the pedestal.",
+    "sources": [
+      { "title": "UNESCO World Heritage: Statue of Liberty", "uri": "https://whc.unesco.org/en/list/307/" },
+      { "title": "U.S. National Park Service: Statue of Liberty", "uri": "https://www.nps.gov/stli/index.htm" }
+    ],
+    "quest": {
+      "title": "Eiffel's Iron Spine Inside Copper",
+      "intro": "Before Gustave Eiffel raised a tower in Paris, he hid a flexible iron skeleton inside thin French copper on an old harbour fort in New York Bay.",
+      "difficulty": "standard",
+      "minutes": 30,
+      "tasks": [
+        { "title": "Reach Liberty Island", "description": "Arrive on the public waterfront promenade of Liberty Island and check in.", "type": "gps", "criteria": "Player is within the arrival radius of the Statue of Liberty.", "required": true },
+        { "title": "Read the field notes", "description": "Discover how thin the copper skin is and what nineteen-century fort forms her base.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the star-fort base and green copper", "description": "From the public island walkway, photograph Liberty atop the star-shaped stone walls of Fort Wood.", "type": "photo", "criteria": "The photo shows the green copper Statue of Liberty and/or its granite pedestal and star-shaped fort walls outdoors.", "required": true },
+        { "title": "Who engineered the statue's internal iron pylon?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Which engineer designed the flexible iron armature holding up Bartholdi's copper sheets?", "options": ["Gustave Eiffel", "John Augustus Roebling", "Isambard Kingdom Brunel", "Othmar Ammann"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:unesco-machu-picchu": {
+    "story": "More than half the engineering effort at Machu Picchu is invisible underground: fifteenth-century Inca builders packed deep layers of boulder rubble, gravel and sand beneath the plazas and agricultural terraces so torrential cloud-forest rain drains away instead of washing the ridge into the Urubamba gorge.\n\nBuilt around 1450 as a royal estate for Inca Emperor Pachacuti, its finest temples use ashlar granite blocks shaped with river cobbles so precisely that a knife blade cannot slip between them, letting walls dance and resettle intact during Andean earthquakes.\n\nAlong the designated visitor circuit, compare the rough terrace retaining walls with the pillow-faced dry granite masonry of the sacred precinct.",
+    "sources": [
+      { "title": "UNESCO World Heritage: Historic Sanctuary of Machu Picchu", "uri": "https://whc.unesco.org/en/list/274/" },
+      { "title": "Ministerio de Cultura del Perú: Machupicchu", "uri": "https://www.machupicchu.gob.pe/" }
+    ],
+    "quest": {
+      "title": "The Invisible Drainage Beneath The Clouds",
+      "intro": "Perched between Andean peaks in a drenching cloud forest, Pachacuti's granite citadel survives because most of its engineering lies buried under the grass.",
+      "difficulty": "expedition",
+      "minutes": 45,
+      "tasks": [
+        { "title": "Reach the Machu Picchu Saddle", "description": "Arrive on the designated visitor trail at Machu Picchu and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Machu Picchu.", "required": true },
+        { "title": "Read the field notes", "description": "Learn how Inca drainage and mortarless granite survive cloud-forest storms and quakes.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph Inca terraces & dry-stone walls", "description": "Staying strictly on the marked trail, photograph the stepped agricultural terraces and granite stonework.", "type": "photo", "criteria": "The photo shows stepped stone terraces and Inca granite ruins framed by steep green Andean peaks.", "required": true },
+        { "title": "Which Inca ruler built Machu Picchu around 1450?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Around 1450, Machu Picchu was constructed as a royal mountain estate for which Inca emperor?", "options": ["Pachacuti", "Atahualpa", "Manco Capac", "Tupac Amaru"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-sin": {
+    "story": "Standing in the public landside heart of Singapore Changi Airport, you are watching harvested tropical thunderstorm water drop forty metres from the oculus of a glass torus while the Skytrain glides right past the cascade.\n\nOpened in 1981 on reclaimed coastal land at Changi to replace overcrowded Paya Lebar, SIN transformed what an airport could be — culminating in Moshe Safdie's 2019 Jewel atrium, whose steel diagrid dome shelters a five-storey indoor forest valley open to travellers and locals alike without a boarding pass.\n\nFrom the public viewing terraces inside Jewel, trace the triangular steel-and-glass grid curving inward to form the Rain Vortex funnel.",
+    "sources": [
+      { "title": "Changi Airport Group: Our Story", "uri": "https://www.changiairport.com/" },
+      { "title": "Safdie Architects: Jewel Changi Airport", "uri": "https://www.safdiearchitects.com/projects/jewel-changi-airport" }
+    ],
+    "quest": {
+      "title": "SIN · The Rain Vortex Torus",
+      "intro": "No boarding pass needed: inside Changi's public glass torus, tropical rainwater plunges seven storeys past an elevated train.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Touch down at SIN (Landside)", "description": "Arrive in the public landside atrium of Changi Airport / Jewel and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Singapore Changi Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Learn which old airfield Changi replaced in 1981 and who designed the glass torus.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the steel diagrid & waterfall", "description": "From the public landside balconies of Jewel or the terminal skybridge, photograph the Rain Vortex or triangular glass roof grid.", "type": "photo", "criteria": "The photo shows Jewel Changi's indoor waterfall, terraced indoor forest, or geometric glass-and-steel roof dome from a public area.", "required": true },
+        { "title": "Which architect designed Jewel Changi's glass torus?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Who designed the toroidal glass-and-steel dome housing Changi's Rain Vortex?", "options": ["Moshe Safdie", "Renzo Piano", "Kisho Kurokawa", "César Pelli"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-hnd": {
+    "story": "Long before sleek widebodies lined Tokyo Bay, Haneda opened in August 1931 as Tokyo Airfield beside an old shrine island, sending a tiny postal plane loaded with insects and flowers to Dalian on its inaugural flight.\n\nToday HND's public Terminal 3 mixes two eras under one roof: on the fourth floor before security sits Edo Koji, a timber-framed reconstruction of seventeenth-century Edo streetscapes and Nihonbashi Bridge, while one escalator higher the open-air fifth-floor Observation Deck looks straight across Runway C and Kawasaki's bayfront.\n\nStep out onto the free public 5F Observation Deck or stroll the wooden Nihonbashi replica in the landside hall.",
+    "sources": [
+      { "title": "Tokyo International Airport (Haneda) Official Guide", "uri": "https://tokyo-haneda.com/en/" }
+    ],
+    "quest": {
+      "title": "HND · Edo Streets Beside Runway C",
+      "intro": "Before passing any security gate at Haneda Terminal 3, you can cross a wooden Edo-period bridge and step onto an open rooftop facing Tokyo Bay's runways.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Arrive at HND Landside", "description": "Reach the public terminal hall or 5F Observation Deck at Tokyo Haneda Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Haneda Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Find out when Tokyo Airfield opened and what hides on Terminal 3's public fourth and fifth floors.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the observation deck or Edo Koji", "description": "From the free public rooftop observation deck or landside Edo Koji hall, photograph either aircraft on the apron or the wooden Nihonbashi bridge.", "type": "photo", "criteria": "The photo shows aircraft/apron views from an airport observation deck or traditional wooden Edo-style storefronts/bridge inside Haneda Terminal 3.", "required": true },
+        { "title": "In what year did Haneda open as Tokyo Airfield?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "When did Haneda first open for civil flights beside Tokyo Bay?", "options": ["1931", "1964", "1978", "1952"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-pek": {
+    "story": "Look straight up inside Beijing Capital Airport's public check-in hall and notice how the ceiling ribs shift colour from imperial red to golden yellow along a 3.2-kilometre spine shaped from the air like a soaring dragon.\n\nDesigned by Foster + Partners and completed in just four years ahead of the 2008 Beijing Olympics, PEK Terminal 3 uses south-east-facing triangular skylights — 'dragon scales' — engineered to flood the public departures hall with morning daylight while blocking harsh afternoon heat.\n\nFrom the public landside departures level, align your gaze with the red-to-gold steel columns and triangular roof skylights.",
+    "sources": [
+      { "title": "Foster + Partners: Beijing Capital International Airport", "uri": "https://www.fosterandpartners.com/projects/beijing-capital-international-airport" }
+    ],
+    "quest": {
+      "title": "PEK · Skylights Like Dragon Scales",
+      "intro": "Built in four years for 2008, Terminal 3's ceiling shifts from imperial red to gold along a sunlit spine inspired by traditional Chinese palettes.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Arrive at PEK Terminal 3", "description": "Reach the public landside departures or arrivals hall of Beijing Capital Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Beijing Capital Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Discover how Terminal 3's triangular skylights control sunlight and colour.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the red-and-gold ceiling lattice", "description": "From the public check-in hall or forecourt, photograph the soaring red/gold ceiling slats and triangular skylights.", "type": "photo", "criteria": "The photo shows the sweeping red/gold slatted ceiling and triangular skylights or curved roof canopy of Beijing Capital Terminal 3.", "required": true },
+        { "title": "Why are Terminal 3's triangular skylights angled south-east?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "What is the purpose of the angled 'dragon-scale' skylights across PEK Terminal 3's roof?", "options": ["To capture morning daylight while shading afternoon heat", "To melt winter snow with jet exhaust", "To amplify airport PA announcements", "To point aircraft toward the Great Wall"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-dxb": {
+    "story": "In September 1960, Dubai's first airfield opened at Al Garhoud with nothing more than an 1,800-metre runway made of compacted desert sand capable of handling DC-3 propeller aircraft.\n\nWithin half a century that sand strip grew into the world's busiest international crossroads, anchored by Paul Andreu's subterranean Terminal 3 — whose curved aerofoil roof arches rise out of the desert boulevard like silver wings connecting Europe, Asia and Africa.\n\nFrom the public landside forecourt or Metro skybridge at DXB, trace the sweeping silver arch profiles framing the terminal entrance.",
+    "sources": [
+      { "title": "Dubai Airports: History of DXB", "uri": "https://www.dubaiairports.ae/" }
+    ],
+    "quest": {
+      "title": "DXB · From Compacted Sand To Winged Vaults",
+      "intro": "Sixty-five years ago aeroplanes landed here on rolled desert sand. Stand on the public forecourt and trace the aerofoil arches of a global crossroads.",
+      "difficulty": "easy",
+      "minutes": 20,
+      "tasks": [
+        { "title": "Arrive at DXB Landside", "description": "Reach the public terminal entrance or Metro link bridge at Dubai International Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Dubai International Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Learn what DXB's first 1960 runway was built out of.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the winged terminal arches", "description": "From the public landside walkway or Metro concourse, photograph the curved metallic arches or glass facade of DXB.", "type": "photo", "criteria": "The photo shows curved metallic/glass terminal architecture at Dubai International Airport from a public landside area.", "required": true },
+        { "title": "What surface formed Dubai Airport's first 1960 runway?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "When DXB opened in 1960, what was its 1,800-metre runway made of?", "options": ["Compacted desert sand", "Interlocking steel planking", "Crushed coral reef", "Poured concrete slabs"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-lhr": {
+    "story": "Heathrow began life in 1929 not as a global hub, but as the small grass Great Western Aerodrome owned by aircraft builder Richard Fairey beside a Middlesex market-gardening hamlet called Heath Row.\n\nRequisitioned in 1944 and opened to civil passengers in giant ex-military canvas tents in 1946, LHR crowned its western edge in 2008 with Richard Rogers's Terminal 5 — Britain's largest free-standing single-span building, whose waveform steel roof floats on slender perimeter trees so no columns block the view.\n\nFrom the public Terminal 5 plaza or landside upper hall, spot the giant exposed steel bowstring trusses holding up the glass box.",
+    "sources": [
+      { "title": "Heathrow Airport: Our History", "uri": "https://www.heathrow.com/company/about-heathrow/our-history" }
+    ],
+    "quest": {
+      "title": "LHR · From Canvas Tents To Single-Span Steel",
+      "intro": "In 1946 passengers checked in here inside wartime tents on a Middlesex farm. Look up at the column-free steel wave spanning Heathrow today.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Touch down at LHR Landside", "description": "Arrive at a public Heathrow terminal forecourt or landside concourse and check in.", "type": "gps", "criteria": "Player is within the arrival radius of London Heathrow Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Find out who started the 1929 grass aerodrome and how 1946 passengers checked in.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph Heathrow's exposed steelwork", "description": "From a public landside concourse or plaza, photograph the exposed structural steel trusses and glass facade.", "type": "photo", "criteria": "The photo shows modern exposed steel trusses and glass airport terminal architecture from a public area.", "required": true },
+        { "title": "Where did Heathrow's first civil passengers check in during 1946?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "When Heathrow opened for commercial flights in 1946, what served as its first passenger terminals?", "options": ["Ex-military canvas tents", "Converted Thames barges", "Victorian railway sheds", "Underground brick bunkers"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-cdg": {
+    "story": "At age twenty-nine, French architect Paul Andreu sketched Paris's futuristic new airport at Roissy as a hollow concrete cylinder ringed by satellite pods — and criss-crossed its open-air central courtyard with transparent Plexiglas escalator tubes that look straight out of 1974 science fiction.\n\nOpened in March 1974 on open farmland north-east of Paris so supersonic Concorde jets could operate around the clock, CDG Terminal 1 turned circulation itself into kinetic sculpture.\n\nFrom the public CDGVAL station or Terminal 1 landside ring, look into the central drum at the diagonal crisscrossing escalator tubes.",
+    "sources": [
+      { "title": "Paris Aéroport: Architecture & Heritage", "uri": "https://www.parisaeroport.fr/en" }
+    ],
+    "quest": {
+      "title": "CDG · Concrete Drum & Glass Tubes",
+      "intro": "Opened in 1974 for the supersonic age, Roissy's original circular terminal slung glass escalator tubes right across an open concrete skywell.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Arrive at CDG Landside", "description": "Reach a public terminal hall or CDGVAL concourse at Paris Charles de Gaulle Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Charles de Gaulle Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Learn who designed Terminal 1 at age 29 and why Roissy opened in 1974.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph brutalist concrete or vaulted glass", "description": "From a public landside area at CDG, photograph Terminal 1's circular concrete geometry or Terminal 2's vaulted glass roof.", "type": "photo", "criteria": "The photo shows distinctive circular concrete architecture, glass tubes, or vaulted glass terminal roofs at CDG from a public space.", "required": true },
+        { "title": "Who designed CDG Terminal 1's circular concrete drum?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Which 29-year-old French architect designed Charles de Gaulle Airport's iconic circular Terminal 1?", "options": ["Paul Andreu", "Jean Nouvel", "Le Corbusier", "Dominique Perrault"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-jfk": {
+    "story": "Long before security lines hardened air travel, Eero Saarinen sculpted the 1962 TWA Flight Center at Idlewild (now JFK) out of four thin-shell concrete vaults resting on just four Y-shaped piers, with not a single right angle in its swooping chili-red sunken lounge.\n\nSaved from demolition and restored as a publicly accessible landmark lobby beside Terminal 5, Saarinen's headhouse still clicks with its original electromechanical Solari split-flap departures board and a preserved 1958 Lockheed Constellation 'Connie' parked just outside.\n\nWalk freely into the public TWA Center atrium and watch the split-flap board flip destinations across a mid-century concrete shell.",
+    "sources": [
+      { "title": "NYC Landmarks: TWA Flight Center at JFK", "uri": "https://www.nyc.gov/site/lpc/" },
+      { "title": "National Register of Historic Places: TWA Flight Center", "uri": "https://www.nps.gov/subjects/nationalregister/index.htm" }
+    ],
+    "quest": {
+      "title": "JFK · Four Concrete Wings At Idlewild",
+      "intro": "Step inside Eero Saarinen's 1962 concrete bird at JFK — freely open to the public — where not a single wall meets at ninety degrees.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Arrive at JFK (TWA Center / T5)", "description": "Reach the public TWA Flight Center lobby or JFK AirTrain terminal plaza and check in.", "type": "gps", "criteria": "Player is within the arrival radius of JFK Airport / TWA Center.", "required": true },
+        { "title": "Read the aviation notes", "description": "Discover how Eero Saarinen supported four concrete roof shells in 1962.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph Saarinen's curves or split-flap board", "description": "In the publicly accessible TWA lobby or exterior plaza, photograph the sweeping white concrete curves, red sunken lounge, or Solari split-flap board.", "type": "photo", "criteria": "The photo shows sculptural white curved mid-century concrete, red lounge carpeting, vintage aircraft or split-flap board at JFK.", "required": true },
+        { "title": "Which architect designed the 1962 TWA Flight Center?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Who designed the thin-shell concrete TWA Flight Center at JFK?", "options": ["Eero Saarinen", "Frank Lloyd Wright", "I. M. Pei", "Minoru Yamasaki"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-syd": {
+    "story": "In November 1919 aviation pioneer Nigel Love leased a grassy bullock paddock at Mascot so cattle wouldn't chew the doped linen off his Avro biplane wings — inadvertently founding one of the oldest continuously operating commercial airports on Earth.\n\nRenamed in 1953 after trans-Pacific trailblazer Sir Charles Kingsford Smith, SYD later extended two parallel runways straight out into the waters of Botany Bay on millions of tonnes of dredged sand.\n\nFrom the public terminal forecourt or the sandy public foreshore of Botany Bay nearby, spot aircraft approaching over the water.",
+    "sources": [
+      { "title": "Sydney Airport: History & Heritage", "uri": "https://www.sydneyairport.com.au/" }
+    ],
+    "quest": {
+      "title": "SYD · The Bullock Paddock On Botany Bay",
+      "intro": "Founded in a Mascot bullock field in 1919, Sydney Airport is one of the oldest nonstop airfields on Earth — with runways reaching straight into Botany Bay.",
+      "difficulty": "easy",
+      "minutes": 20,
+      "tasks": [
+        { "title": "Arrive at Mascot (SYD)", "description": "Reach a public Sydney Airport terminal plaza or public Botany Bay viewing foreshore and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Sydney Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Learn how a 1919 biplane pilot chose Mascot and whom SYD is named after.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph SYD landside or Botany Bay approach", "description": "From public ground, photograph the Sydney Airport terminal entrance or an aircraft lined up over Botany Bay.", "type": "photo", "criteria": "The photo shows Sydney Airport public terminal signage/architecture or aircraft approaching near Botany Bay.", "required": true },
+        { "title": "In what year did flights begin on Mascot's bullock paddock?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "When did Nigel Love begin flying commercial Avro biplanes from Mascot?", "options": ["1919", "1938", "1953", "1928"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-lcy": {
+    "story": "Look at the strip of tarmac squeezed between two flooded Victorian dock basins in East London: opened in 1987 on the former quay wall between King George V Dock and Royal Albert Dock, London City Airport sits on ground where ocean liners once unloaded Empire cargo.\n\nBecause Canary Wharf's skyscrapers stand just west of the threshold, aircraft certified for LCY must fly a unusually steep 5.5-degree glidepath — nearly twice a normal airliner's descent angle — before turning right beside water.\n\nWalk along the free public Royal Docks waterfront path opposite the runway and compare Victorian dock masonry with regional jets parked across the basin.",
+    "sources": [
+      { "title": "Royal Docks History: From Cargo Quays to Runway", "uri": "https://www.royaldocks.london/" }
+    ],
+    "quest": {
+      "title": "LCY · A Runway Built On A Victorian Quay",
+      "intro": "Between two 19th-century shipping docks in East London sits a short regional runway requiring a steep 5.5-degree dive over Canary Wharf.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Reach Royal Docks (LCY)", "description": "Arrive at London City Airport's DLR entrance or the public dockside footpath and check in.", "type": "gps", "criteria": "Player is within the arrival radius of London City Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Learn why LCY requires a 5.5-degree approach and what stood here before 1987.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the dock basin & runway quay", "description": "From the public dockside promenade or DLR footbridge, photograph the water of Royal Docks framing the airport quay.", "type": "photo", "criteria": "The photo shows dock water, quay walls, DLR bridge or parked regional aircraft around London City Airport from public ground.", "required": true },
+        { "title": "What steep glidepath angle do aircraft fly into LCY?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "To clear East London's towers, what descent angle is required at London City Airport?", "options": ["5.5 degrees", "3.0 degrees", "1.5 degrees", "9.0 degrees"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-xsp": {
+    "story": "Completed in 1928 as RAF Seletar and opened to Singapore's earliest Imperial Airways mail flights in 1930, Seletar was Singapore's very first international airfield — years before Kallang, Paya Lebar or Changi existed.\n\nAround the modern regional terminal at Seletar Aerospace Park still stand conserved black-and-white colonial bungalows along The Oval where pre-war pilots and engineers lived beneath rain trees.\n\nVisit the public Seletar Passenger Terminal forecourt or the conserved colonial aviation precinct nearby and spot the quiet regional apron.",
+    "sources": [
+      { "title": "Roots SG: Seletar Aerospace Park Heritage Trail", "uri": "https://www.roots.gov.sg/" },
+      { "title": "Seletar Airport: About Us", "uri": "https://www.seletarairport.com/" }
+    ],
+    "quest": {
+      "title": "XSP · Singapore's First Sky Gate",
+      "intro": "Half a century before Changi opened, Singapore's first international airmail touched down here in 1930 beside rain trees and black-and-white bungalows.",
+      "difficulty": "easy",
+      "minutes": 25,
+      "tasks": [
+        { "title": "Arrive at Seletar (XSP)", "description": "Reach the public Seletar Airport terminal forecourt or Aerospace Park heritage lane and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Seletar Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Discover when Singapore's first civil airmail flights landed at Seletar.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph Seletar's terminal or heritage precinct", "description": "From public ground, photograph the Seletar Passenger Terminal facade or one of the conserved colonial bungalows nearby.", "type": "photo", "criteria": "The photo shows Seletar Airport's public terminal exterior, aviation heritage signage, or colonial black-and-white bungalows.", "required": true },
+        { "title": "In what year did civil airmail flights start using Seletar?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "After opening as an RAF station in 1928, when did Seletar welcome Singapore's first civil airmail flights?", "options": ["1930", "1955", "1981", "1965"], "answerIndex": 0, "required": false }
+      ]
+    }
   }
 }

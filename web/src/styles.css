@@ -24,9 +24,9 @@
   --parchment: #e9dec5;
   --parchment-ink: #3a3120;
 
-  --serif: 'Lora', Georgia, serif;
-  --sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-  --mono: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --serif: 'Lora', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --sans: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --mono: 'Plus Jakarta Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
 
   --sheet: 0 -8px 40px rgba(0, 0, 0, 0.6);
   --r: 16px;
@@ -560,6 +560,15 @@ input, textarea { font: inherit; color: inherit; }
 
 /* ---------------- splash, told in pictures ---------------- */
 .splash-theme { position: absolute; top: 16px; right: 16px; z-index: 2; }
+.splash-tools {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
 .rule-row {
   display: flex; align-items: flex-start; gap: 4px;
@@ -604,3 +613,996 @@ input, textarea { font: inherit; color: inherit; }
   color: var(--text-faint); text-decoration: none; border-bottom: 1px dotted var(--line);
 }
 .map-credit a:hover { color: var(--gold); }
+
+/* ---------------- global map search, viewport scan & passport stamps ---------------- */
+.map-subhud {
+  position: absolute; top: 88px; left: 14px; right: 14px; z-index: 22;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none;
+}
+.map-subhud > * { pointer-events: auto; }
+
+.scan-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 999px; border: 1px solid var(--gold-dim);
+  background: rgba(10, 16, 24, 0.88); color: var(--gold);
+  font-family: var(--sans); font-size: 11.5px; font-weight: 600;
+  backdrop-filter: blur(14px); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s, border-color 0.2s;
+}
+.scan-pill:hover { border-color: var(--gold); transform: translateY(-1px); }
+.scan-pill:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+.world-search-panel {
+  position: absolute; top: 84px; left: 14px; right: 14px; max-width: 480px; margin-left: auto;
+  z-index: 35; padding: 11px; border-radius: 15px;
+  background: rgba(10, 16, 24, 0.95); border: 1px solid var(--line);
+  backdrop-filter: blur(18px); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+.world-search-results {
+  margin-top: 9px; display: flex; flex-direction: column; gap: 5px;
+  max-height: 280px; overflow-y: auto;
+}
+.world-search-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--ink-700);
+}
+.world-search-item:hover { border-color: var(--gold-dim); }
+.world-search-main {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: left;
+}
+.world-search-main b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.world-search-main span span,
+.world-search-main > span > span { display: block; font-size: 11.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.stat-btn { pointer-events: auto; text-align: left; cursor: pointer; transition: border-color 0.2s; }
+.stat-btn:hover { border-color: var(--gold-dim); }
+.stats-strip > .stat { pointer-events: auto; }
+
+.stamp-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; }
+.stamp-cell.collected {
+  aspect-ratio: auto; padding: 10px 8px; display: flex; flex-direction: column;
+  align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--ink-700);
+}
+.stamp-cell.collected:hover { border-color: var(--gold-dim); }
+.stamp-caption { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 100%; }
+.stamp-caption b { font-size: 11.5px; font-weight: 600; color: var(--text); max-width: 98px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stamp-caption i { font-size: 10px; font-style: normal; color: var(--text-faint); max-width: 98px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.rec-card { cursor: pointer; align-items: flex-start; }
+.start-cta {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+  border-radius: 999px; background: rgba(217, 179, 92, 0.14); border: 1px solid var(--gold-dim);
+  color: var(--gold); font-size: 11px; font-weight: 650;
+}
+.rec-card:hover .start-cta { background: rgba(217, 179, 92, 0.24); }
+
+:root[data-theme='light'] .scan-pill {
+  background: rgba(255, 252, 245, 0.94);
+  box-shadow: 0 4px 14px rgba(55, 44, 22, 0.14);
+}
+:root[data-theme='light'] .world-search-panel {
+  background: rgba(255, 252, 245, 0.97);
+  box-shadow: 0 12px 34px rgba(55, 44, 22, 0.2);
+}
+:root[data-theme='light'] .start-cta {
+  background: rgba(180, 134, 34, 0.14);
+  color: #7a560b;
+}
+
+/* ======================================================================
+   3D Tactile Passport Stamp Press Animation (Unlock & Replay)
+   ====================================================================== */
+.stamp3d-veil {
+  overflow-y: auto;
+  padding: 18px 14px;
+}
+.stamp3d-dialog {
+  position: relative;
+  width: min(100%, 400px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+.stamp3d-close {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 24, 36, 0.72);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  z-index: 5;
+}
+.stamp3d-close:hover { color: var(--gold); border-color: var(--gold-dim); }
+:root[data-theme='light'] .stamp3d-close {
+  background: rgba(255, 252, 245, 0.9);
+}
+
+.stamp3d-scene {
+  width: 100%;
+  perspective: 1150px;
+  display: grid;
+  place-items: center;
+  padding: 12px 0 6px;
+}
+
+.stamp3d-card {
+  --glare-x: 50%;
+  --glare-y: 35%;
+  position: relative;
+  width: min(100%, 332px);
+  padding: 16px 18px 15px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(190, 160, 96, 0.18), transparent 48%),
+    radial-gradient(circle at 84% 82%, rgba(168, 138, 82, 0.16), transparent 46%),
+    linear-gradient(165deg, #f6eedc 0%, #eadcc0 56%, #dfd0b0 100%);
+  color: #362c1b;
+  border: 1px solid rgba(138, 108, 50, 0.45);
+  box-shadow:
+    0 2px 0 #cbb994,
+    0 5px 0 #b39f78,
+    0 26px 54px rgba(0, 0, 0, 0.55);
+  transform-style: preserve-3d;
+  animation: cardPress3D 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: transform 0.14s ease-out;
+  user-select: none;
+  touch-action: none;
+}
+.stamp3d-card.is-stamped {
+  animation: none;
+  cursor: grab;
+}
+
+@keyframes cardPress3D {
+  0% { transform: rotateX(28deg) rotateY(-12deg) translateZ(-50px) scale(0.92); opacity: 0; }
+  26% { transform: rotateX(22deg) rotateY(-5deg) translateZ(0px) scale(1); opacity: 1; }
+  41% { transform: rotateX(20deg) rotateY(-3deg) translateZ(0px); }
+  45% { transform: rotateX(13deg) rotateY(0deg) translateZ(-34px) scale(0.975); }
+  57% { transform: rotateX(14deg) rotateY(0deg) translateZ(-26px) scale(0.985); }
+  78% { transform: rotateX(6deg) rotateY(2deg) translateZ(8px) scale(1.01); }
+  100% { transform: rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1); }
+}
+
+.stamp3d-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--glare-x) var(--glare-y),
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(255, 248, 225, 0.12) 34%,
+    transparent 66%
+  );
+  mix-blend-mode: soft-light;
+}
+.stamp3d-stitch {
+  position: absolute;
+  inset: 7px;
+  border-radius: 12px;
+  border: 1px dashed rgba(116, 92, 46, 0.36);
+  pointer-events: none;
+}
+
+.stamp3d-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #7b6845;
+  transform: translateZ(8px);
+}
+
+.stamp3d-badges {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+  transform: translateZ(18px);
+}
+.stamp3d-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.stamp3d-pill.unesco {
+  background: rgba(180, 134, 34, 0.18);
+  border: 1px solid rgba(154, 112, 20, 0.45);
+  color: #6e4e09;
+}
+.stamp3d-pill.airport {
+  background: rgba(37, 107, 168, 0.15);
+  border: 1px solid rgba(37, 107, 168, 0.42);
+  color: #174c7d;
+}
+.stamp3d-pill.landmark {
+  background: rgba(90, 74, 44, 0.12);
+  border: 1px solid rgba(90, 74, 44, 0.3);
+  color: #554528;
+}
+
+.stamp3d-target {
+  position: relative;
+  height: 184px;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+.stamp3d-guide-ring {
+  position: absolute;
+  width: 162px;
+  height: 162px;
+  border-radius: 50%;
+  border: 1px dotted rgba(120, 98, 56, 0.34);
+  pointer-events: none;
+}
+
+.stamp3d-shadow {
+  position: absolute;
+  width: 164px;
+  height: 164px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(28, 20, 8, 0.56) 0%, rgba(28, 20, 8, 0) 72%);
+  pointer-events: none;
+  animation: shadowApproach 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes shadowApproach {
+  0% { transform: scale(1.45) translate(22px, 28px); opacity: 0.12; }
+  38% { transform: scale(1.14) translate(8px, 10px); opacity: 0.36; }
+  44% { transform: scale(0.96) translate(0, 0); opacity: 0.72; }
+  58% { transform: scale(0.96) translate(0, 0); opacity: 0.65; }
+  100% { transform: scale(1.5) translate(32px, -24px); opacity: 0; }
+}
+
+.stamp3d-imprint {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform: translateZ(20px);
+  filter: drop-shadow(0 6px 12px rgba(34, 24, 8, 0.28));
+  animation: imprintReveal 1.55s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+}
+@keyframes imprintReveal {
+  0%, 42% { opacity: 0; transform: translateZ(2px) scale(1.06); }
+  45% { opacity: 1; transform: translateZ(14px) scale(0.97); }
+  66% { opacity: 1; transform: translateZ(22px) scale(1.02); }
+  100% { opacity: 1; transform: translateZ(20px) scale(1); }
+}
+
+.stamp3d-foil-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 246, 208, 0.62) 48%,
+    transparent 76%
+  );
+  background-size: 240% 240%;
+  mix-blend-mode: overlay;
+  animation: foilSweep 1.6s ease-out 0.65s forwards;
+  opacity: 0;
+}
+@keyframes foilSweep {
+  0% { opacity: 0; background-position: 180% 0%; }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; background-position: -60% 100%; }
+}
+
+.stamp3d-shockwave {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(196, 148, 45, 0.85);
+  pointer-events: none;
+  opacity: 0;
+  animation: stampWave 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.64s forwards;
+}
+@keyframes stampWave {
+  0% { transform: translateZ(8px) scale(0.82); opacity: 0.95; }
+  100% { transform: translateZ(8px) scale(1.52); opacity: 0; }
+}
+
+.stamp3d-spark {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe49c, #c59224);
+  pointer-events: none;
+  opacity: 0;
+  animation: sparkFly 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.64s forwards;
+}
+@keyframes sparkFly {
+  0% { transform: translate3d(0, 0, 12px) scale(1); opacity: 0.95; }
+  100% { transform: translate3d(var(--dx), var(--dy), 26px) scale(0.2); opacity: 0; }
+}
+
+/* Sculpted 3D Brass & Walnut Handle Stamp descending along Z-axis */
+.stamp3d-press {
+  position: absolute;
+  width: 162px;
+  height: 162px;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  animation: pressSlam3D 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes pressSlam3D {
+  0% {
+    transform: translate3d(-18px, -138px, 260px) rotateX(-32deg) rotateY(10deg) rotateZ(-10deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  34% {
+    transform: translate3d(0px, -68px, 150px) rotateX(-18deg) rotateY(4deg) rotateZ(-4deg);
+    opacity: 1;
+  }
+  44% {
+    transform: translate3d(0px, 0px, 6px) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(0px, 1px, 3px) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    opacity: 1;
+  }
+  84% {
+    transform: translate3d(34px, -118px, 210px) rotateX(22deg) rotateY(-12deg) rotateZ(10deg);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(52px, -165px, 260px) rotateX(28deg) rotateY(-16deg) rotateZ(14deg);
+    opacity: 0;
+  }
+}
+
+.stamp3d-rubber {
+  position: absolute;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: #2b2118;
+  border: 2px solid #4a3728;
+  transform: translateZ(2px);
+}
+.stamp3d-brass-plate {
+  position: absolute;
+  width: 162px;
+  height: 162px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 35deg,
+    #b68b2d,
+    #f5dc93,
+    #9e731b,
+    #ebd082,
+    #875f12,
+    #f2d888,
+    #b68b2d
+  );
+  border: 2px solid #fff1be;
+  box-shadow: inset 0 0 14px rgba(58, 39, 5, 0.55), 0 6px 16px rgba(0, 0, 0, 0.45);
+  transform: translateZ(11px);
+}
+.stamp3d-brass-collar {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fae5a5, #b48624 62%, #6e4e0d 100%);
+  border: 1.5px solid #f7df96;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  transform: translateZ(28px);
+}
+.stamp3d-wood-stem {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7d4925, #472510 72%, #291306 100%);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+  transform: translateZ(52px);
+}
+.stamp3d-wood-knob {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #9c5d32 0%, #5c3014 58%, #2e1506 100%);
+  border: 1.5px solid rgba(245, 214, 148, 0.35);
+  box-shadow: inset 0 -8px 14px rgba(0, 0, 0, 0.55), 0 14px 24px rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  transform: translateZ(84px);
+}
+.stamp3d-knob-cap {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff2c2, #c99b35 70%, #876214 100%);
+  border: 1px solid #fff4cc;
+  transform: translateZ(8px);
+}
+
+.stamp3d-page-foot {
+  margin-top: 4px;
+  text-align: center;
+  transform: translateZ(10px);
+}
+.stamp3d-loc {
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #4a3b22;
+}
+.stamp3d-hint {
+  font-family: var(--sans);
+  font-size: 10px;
+  color: #85714c;
+  margin-top: 2px;
+}
+
+.stamp3d-caption {
+  text-align: center;
+  margin-top: 14px;
+}
+.stamp3d-caption h2 {
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 700;
+  margin: 4px 0 2px;
+  color: var(--gold-bright);
+}
+:root[data-theme='light'] .stamp3d-caption h2 {
+  color: #7a560b;
+}
+.stamp3d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* ======================================================================
+   World Collection Atlas (Places Been inspired: Cities, UNESCO, Airports)
+   ====================================================================== */
+.atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-bottom: 18px;
+}
+@media (max-width: 420px) {
+  .atlas-grid { gap: 9px; }
+}
+
+.atlas-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--ink-700);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  transition: border-color 0.2s, transform 0.16s;
+}
+.atlas-card:hover { border-color: var(--gold-dim); }
+:root[data-theme='light'] .atlas-card {
+  box-shadow: 0 3px 14px rgba(55, 44, 22, 0.08);
+}
+
+.atlas-banner {
+  position: relative;
+  height: 76px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  overflow: hidden;
+  color: #f8f4ea;
+}
+.atlas-banner.cities {
+  background: linear-gradient(155deg, #243b55 0%, #141e30 100%);
+}
+.atlas-banner.unesco {
+  background: linear-gradient(155deg, #4b3212 0%, #8f5c1e 58%, #261808 100%);
+}
+.atlas-banner.airports {
+  background: linear-gradient(155deg, #164e7a 0%, #2c7bb6 55%, #d68a28 100%);
+}
+.atlas-banner.world {
+  background: linear-gradient(155deg, #2d3c28 0%, #564525 65%, #1c2419 100%);
+}
+.atlas-banner-art {
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  opacity: 0.22;
+  pointer-events: none;
+  color: #fff;
+}
+.atlas-banner-badge {
+  position: relative;
+  z-index: 1;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(8, 12, 18, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+}
+.atlas-world-pct {
+  position: relative;
+  z-index: 1;
+  line-height: 1.05;
+}
+.atlas-world-pct b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffe39e;
+}
+.atlas-world-pct span {
+  font-size: 10.5px;
+  color: rgba(255, 248, 232, 0.88);
+}
+
+.atlas-body {
+  flex: 1;
+  padding: 11px 12px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.atlas-metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-metric b {
+  font-weight: 700;
+  color: var(--text);
+}
+.atlas-cta {
+  margin-top: auto;
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: left;
+  transition: background 0.18s;
+}
+.atlas-cta:hover {
+  background: rgba(217, 179, 92, 0.1);
+}
+
+.flag-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.flag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--ink-600);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+/* Map Layer Filter Bar (All · UNESCO · Airports) */
+.layer-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(10, 16, 24, 0.88);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+:root[data-theme='light'] .layer-bar {
+  background: rgba(255, 252, 245, 0.94);
+  box-shadow: 0 4px 14px rgba(55, 44, 22, 0.12);
+}
+.layer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--text-dim);
+  transition: all 0.18s;
+}
+.layer-btn:hover { color: var(--text); }
+.layer-btn.on {
+  background: rgba(217, 179, 92, 0.18);
+  color: var(--gold);
+  border: 1px solid var(--gold-dim);
+}
+.layer-btn.airport.on {
+  background: rgba(90, 169, 230, 0.18);
+  color: var(--sky);
+  border: 1px solid rgba(90, 169, 230, 0.5);
+}
+
+/* ======================================================================
+   Viral Photo Spots, Camera Angles & Pose Guide (PhotoGuide)
+   ====================================================================== */
+.photo-guide {
+  margin: 14px 0 18px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(90, 169, 230, 0.06), rgba(217, 179, 92, 0.04));
+}
+.pg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pg-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pg-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: rgba(217, 179, 92, 0.14);
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  flex: none;
+}
+.pg-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+.pg-arrived {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(95, 143, 99, 0.18);
+  border: 1px solid var(--moss-dim);
+  color: var(--moss);
+  font-size: 10px;
+  font-weight: 700;
+}
+.pg-lang {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--ink-600);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+  flex: none;
+}
+.pg-lang:hover {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+}
+
+.pg-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 9px;
+}
+.pg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--ink-700);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  white-space: nowrap;
+  max-width: 210px;
+  transition: all 0.16s;
+}
+.pg-tab-num {
+  font-weight: 700;
+  color: var(--gold);
+}
+.pg-tab-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pg-tab.on {
+  border-color: var(--gold-dim);
+  background: rgba(217, 179, 92, 0.14);
+  color: var(--text);
+}
+
+.pg-card {
+  padding: 12px;
+  border-radius: 11px;
+  background: var(--ink-700);
+  border: 1px solid var(--line);
+}
+.pg-card-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 10px;
+}
+.pg-viewfinder {
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--ink-600);
+  border: 1px solid var(--line);
+  color: var(--gold);
+}
+.pg-title {
+  margin: 0 0 5px;
+  font-family: var(--serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+.pg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ink-600);
+  border: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.pg-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--ink-800);
+  border: 1px solid rgba(128, 128, 128, 0.14);
+}
+.pg-row.pose {
+  background: linear-gradient(90deg, rgba(217, 179, 92, 0.09), transparent);
+  border-color: rgba(217, 179, 92, 0.25);
+}
+.pg-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(217, 179, 92, 0.14);
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+.pg-row p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-story);
+}
+.pg-foot {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Light theme & Parchment RecordSheet overrides for PhotoGuide */
+:root[data-theme='light'] .photo-guide {
+  background: linear-gradient(180deg, rgba(37, 107, 168, 0.05), rgba(180, 134, 34, 0.06));
+}
+:root[data-theme='light'] .pg-arrived {
+  background: rgba(61, 111, 69, 0.12);
+  color: #2f5b36;
+}
+:root[data-theme='light'] .pg-tag {
+  background: rgba(180, 134, 34, 0.14);
+  color: #7a560b;
+}
+
+.record-sheet .photo-guide {
+  background: rgba(58, 49, 32, 0.045);
+  border-color: rgba(58, 49, 32, 0.2);
+}
+.record-sheet .pg-kicker,
+.record-sheet .pg-title,
+.record-sheet .pg-row p {
+  color: var(--parchment-ink);
+}
+.record-sheet .pg-card,
+.record-sheet .pg-tab {
+  background: rgba(255, 252, 244, 0.68);
+  border-color: rgba(58, 49, 32, 0.18);
+  color: #5b4d33;
+}
+.record-sheet .pg-tab.on {
+  background: rgba(180, 134, 34, 0.18);
+  border-color: rgba(138, 100, 20, 0.45);
+  color: var(--parchment-ink);
+}
+.record-sheet .pg-row {
+  background: rgba(255, 255, 255, 0.52);
+  border-color: rgba(58, 49, 32, 0.14);
+}
+.record-sheet .pg-viewfinder,
+.record-sheet .pg-chip,
+.record-sheet .pg-lang {
+  background: rgba(58, 49, 32, 0.07);
+  border-color: rgba(58, 49, 32, 0.2);
+  color: #6b5c3e;
+}
+.record-sheet .pg-tag,
+.record-sheet .pg-icon,
+.record-sheet .pg-tab-num {
+  color: #7a560b;
+}
+
+/* ---------------- Global Language Switcher (中 / EN) ---------------- */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(10, 16, 24, 0.84);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+  transition: border-color 0.18s, transform 0.14s, background 0.18s;
+  flex: none;
+}
+.lang-switch:hover {
+  border-color: var(--gold-dim);
+}
+.lang-switch:active {
+  transform: scale(0.95);
+}
+.lang-switch span {
+  transition: color 0.16s;
+}
+.lang-switch span.on {
+  color: var(--gold-bright);
+}
+.lang-switch i {
+  font-style: normal;
+  opacity: 0.45;
+  font-weight: 500;
+}
+.hud-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hud-right .level-pill {
+  margin-left: 0;
+}
+.pane-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.splash-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+:root[data-theme='light'] .lang-switch {
+  background: rgba(255, 252, 244, 0.92);
+  border-color: var(--line);
+  color: var(--text-dim);
+  box-shadow: 0 3px 12px rgba(45, 34, 18, 0.08);
+}
+:root[data-theme='light'] .lang-switch span.on {
+  color: #8b6512;
+}
+.passport-cover .lang-switch {
+  background: rgba(8, 16, 11, 0.55);
+  border-color: rgba(217, 179, 92, 0.35);
+  color: #9eb7a3;
+}
+.passport-cover .lang-switch span.on {
+  color: #f0d089;
+}
+.record-sheet .lang-switch {
+  background: rgba(58, 49, 32, 0.08);
+  border-color: rgba(58, 49, 32, 0.25);
+  color: #6b5c3e;
+}
+.record-sheet .lang-switch span.on {
+  color: #7a560b;
+}
+
+
+

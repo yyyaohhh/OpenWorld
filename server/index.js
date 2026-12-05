@@ -5,8 +5,27 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as ai from './gemini.js';
-import { nearby, hasPlaces, photoUrl, metresBetween, categoryOf } from './places.js';
-import { DEMO_LOCATIONS, FALLBACK_PLACES } from './seed/landmarks.js';
+import {
+  nearby,
+  searchPlaces,
+  wikiNearby,
+  wikiSummary,
+  hasPlaces,
+  photoUrl,
+  metresBetween,
+  categoryOf,
+  parseGeo,
+  enrichCollections,
+} from './places.js';
+import {
+  DEMO_LOCATIONS,
+  WORLD_DEMO_LOCATIONS,
+  UNESCO_LOCATIONS,
+  AIRPORT_LOCATIONS,
+  FALLBACK_PLACES,
+} from './seed/landmarks.js';
+import { buildDefaultPhotoSpots } from './seed/photoSpots.js';
+import { QUESTS_ZH } from './seed/questsZh.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -32,14 +51,36 @@ const fail = (res, e) => {
   res.status(status).json({ error: String(e?.message || e).slice(0, 400) });
 };
 
-const asPlace = (b = {}) => ({
-  placeId: String(b.placeId || '').slice(0, 200),
-  name: String(b.name || '').slice(0, 200),
-  address: String(b.address || '').slice(0, 300),
-  lat: Number(b.lat),
-  lng: Number(b.lng),
-  types: Array.isArray(b.types) ? b.types.slice(0, 8).map(String) : [],
-});
+const pickLang = (req) => ((req.query?.lang || req.body?.lang) === 'zh' ? 'zh' : 'en');
+
+const asPlace = (b = {}) => {
+  const address = String(b.address || '').slice(0, 300);
+  const parsed = parseGeo([], address);
+  return enrichCollections({
+    placeId: String(b.placeId || '').slice(0, 200),
+    name: String(b.name || '').slice(0, 200),
+    nameZh: b.nameZh ? String(b.nameZh).slice(0, 200) : undefined,
+    address,
+    area: String(b.area || parsed.area || '').slice(0, 120),
+    areaZh: b.areaZh ? String(b.areaZh).slice(0, 120) : undefined,
+    city: String(b.city || parsed.city || '').slice(0, 120),
+    cityZh: b.cityZh ? String(b.cityZh).slice(0, 120) : undefined,
+    country: String(b.country || parsed.country || '').slice(0, 120),
+    countryZh: b.countryZh ? String(b.countryZh).slice(0, 120) : undefined,
+    countryCode: String(b.countryCode || parsed.countryCode || '').slice(0, 8),
+    continent: b.continent ? String(b.continent).slice(0, 40) : undefined,
+    iata: b.iata ? String(b.iata).toUpperCase().slice(0, 4) : undefined,
+    airportTier: b.airportTier === 'large' || b.airportTier === 'medium' ? b.airportTier : undefined,
+    unescoRef: b.unescoRef ? String(b.unescoRef).slice(0, 24) : undefined,
+    unescoYear: b.unescoYear ? Number(b.unescoYear) : undefined,
+    kind: String(b.kind || '').slice(0, 120),
+    category: String(b.category || '').slice(0, 40),
+    blurb: String(b.blurb || '').slice(0, 400),
+    lat: Number(b.lat),
+    lng: Number(b.lng),
+    types: Array.isArray(b.types) ? b.types.slice(0, 8).map(String) : [],
+  });
+};
 
 /* ---------- config the browser is allowed to know ---------- */
 app.get('/api/config', (_req, res) => {
@@ -50,6 +91,9 @@ app.get('/api/config', (_req, res) => {
     hasGemini: ai.hasGemini(),
     hasPlaces: hasPlaces(),
     demoLocations: DEMO_LOCATIONS,
+    worldDemoLocations: WORLD_DEMO_LOCATIONS,
+    unescoLocations: UNESCO_LOCATIONS,
+    airportLocations: AIRPORT_LOCATIONS,
     xp: ai.XP,
     completionBonus: ai.COMPLETION_BONUS,
   });
@@ -57,29 +101,83 @@ app.get('/api/config', (_req, res) => {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, gemini: ai.hasGemini(), places: hasPlaces() }));
 
-/* ---------- real places ---------- */
+app.post('/api/photo-spots', (req, res) => {
+  try {
+    const place = asPlace(req.body?.place || {});
+    res.json({ photoSpots: buildDefaultPhotoSpots(place) });
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+/* ---------- real places, worldwide ---------- */
+async function globalFallbackNearby(lat, lng, radius = 4000, lang = 'en') {
+  const localSeeds = FALLBACK_PLACES.map((p) => ({
+    ...p,
+    distance: Math.round(metresBetween({ lat, lng }, p)),
+    category: p.category || categoryOf(p.types),
+  }))
+    .filter((p) => p.distance <= Math.max(50000, radius * 4))
+    .sort((a, b) => a.distance - b.distance);
+
+  if (localSeeds.length >= 3) return { places: localSeeds, source: 'seed-fallback' };
+
+  const wiki = await wikiNearby({ lat, lng, radius: Math.max(5000, radius), lang });
+  const merged = [...localSeeds, ...wiki].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+  return { places: merged, source: wiki.length ? 'wiki-fallback' : 'seed-fallback' };
+}
+
 app.get('/api/places/nearby', async (req, res) => {
   const lat = Number(req.query.lat);
   const lng = Number(req.query.lng);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return res.status(400).json({ error: 'lat and lng are required' });
-  const radius = Number(req.query.radius) || 3000;
-  const key = `near:${lat.toFixed(3)}:${lng.toFixed(3)}:${radius}`;
-
-  const fallback = () => ({
-    places: FALLBACK_PLACES.map((p) => ({ ...p, distance: Math.round(metresBetween({ lat, lng }, p)), category: p.category || categoryOf(p.types) }))
-      .sort((a, b) => a.distance - b.distance),
-    source: 'seed-fallback',
-  });
+  const radius = Number(req.query.radius) || 3500;
+  const filter = ['all', 'airport', 'unesco'].includes(String(req.query.filter)) ? String(req.query.filter) : 'all';
+  const lang = pickLang(req);
+  const key = `near:${lang}:${filter}:${lat.toFixed(3)}:${lng.toFixed(3)}:${radius}`;
 
   try {
     const cached = cacheGet(key);
     if (cached) return res.json(cached);
-    if (!hasPlaces()) return res.json(cacheSet(key, fallback()));
-    const out = await nearby({ lat, lng, radius });
-    res.json(cacheSet(key, out.places.length ? out : fallback()));
+    if (!hasPlaces()) return res.json(cacheSet(key, await globalFallbackNearby(lat, lng, radius, lang)));
+    const out = await nearby({ lat, lng, radius, filter, lang });
+    if (out.places.length) return res.json(cacheSet(key, out));
+    return res.json(cacheSet(key, await globalFallbackNearby(lat, lng, radius, lang)));
   } catch (e) {
     console.error('[terra] places fell back:', e.message);
-    res.json(fallback());
+    res.json(await globalFallbackNearby(lat, lng, radius, lang));
+  }
+});
+
+app.get('/api/places/search', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (!q) return res.json({ places: [], source: 'empty' });
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  const lang = pickLang(req);
+  const key = `search:${lang}:${q.toLowerCase()}:${Number.isFinite(lat) ? lat.toFixed(2) : ''}:${Number.isFinite(lng) ? lng.toFixed(2) : ''}`;
+
+  try {
+    const cached = cacheGet(key);
+    if (cached) return res.json(cached);
+
+    // Match built-in demo, UNESCO & Airport catalogs (including Chinese names & 3-letter IATA codes like SIN / JFK).
+    const needle = q.toLowerCase();
+    const seedHits = FALLBACK_PLACES.filter(
+      (p) =>
+        ((needle === 'unesco' || needle === '世界遗产' || needle === '世遗') && p.unescoRef) ||
+        ((needle === 'airport' || needle === '机场') && p.category === 'airport') ||
+        [p.name, p.nameZh, p.city, p.cityZh, p.country, p.countryZh, p.area, p.areaZh, p.iata].some(
+          (s) => s && s.toLowerCase().includes(needle)
+        )
+    );
+
+    const out = await searchPlaces({ query: q, lat, lng, limit: 8, lang });
+    const seen = new Set(out.places.map((p) => p.placeId));
+    const combined = [...out.places, ...seedHits.filter((s) => !seen.has(s.placeId))].slice(0, 10);
+    res.json(cacheSet(key, { places: combined, source: out.source }));
+  } catch (e) {
+    fail(res, e);
   }
 });
 
@@ -100,36 +198,65 @@ app.post('/api/quest', async (req, res) => {
     if (!place.name || !Number.isFinite(place.lat)) return res.status(400).json({ error: 'A place with a name and coordinates is required' });
     const profile = req.body?.profile || {};
     const fresh = Boolean(req.body?.fresh);
+    const lang = pickLang(req);
 
-    const seeded = SEED[place.placeId];
-    if (seeded && !fresh) {
-      return res.json({
-        story: seeded.story,
-        sources: seeded.sources || [],
-        quest: ai.validateQuest(seeded.quest, place),
-        origin: 'seed-cache',
-        grounded: false,
-      });
+    const seededEn = SEED[place.placeId];
+    const seededZh = QUESTS_ZH[place.placeId];
+    const serveSeed = () => {
+      if (lang === 'zh' && seededZh) {
+        return {
+          story: seededZh.story,
+          sources: seededEn?.sources || [],
+          quest: ai.validateQuest(seededZh.quest, place, 'zh'),
+          origin: 'seed-cache',
+          grounded: (seededEn?.sources || []).length > 0,
+          lang: 'zh',
+        };
+      }
+      if (seededEn) {
+        return {
+          story: seededEn.story,
+          sources: seededEn.sources || [],
+          quest: ai.validateQuest(seededEn.quest, place, 'en'),
+          origin: 'seed-cache',
+          grounded: (seededEn.sources || []).length > 0,
+          lang: 'en',
+        };
+      }
+      return null;
+    };
+
+    if (!fresh) {
+      const fromSeed = serveSeed();
+      if (fromSeed) return res.json(fromSeed);
     }
 
-    const key = `quest:${place.placeId}:${(profile.interests || []).join(',')}:${profile.minutes || 30}`;
+    const key = `quest:${lang}:${place.placeId}:${(profile.interests || []).join(',')}:${profile.minutes || 30}`;
     if (!fresh) {
       const cached = cacheGet(key);
-      if (cached) return res.json({ ...cached, origin: 'memory-cache' });
+      if (cached) return res.json({ ...cached, origin: 'memory-cache', lang });
     }
 
     if (!ai.hasGemini()) {
-      if (seeded) {
-        return res.json({ story: seeded.story, sources: seeded.sources || [], quest: ai.validateQuest(seeded.quest, place), origin: 'seed-cache', grounded: false });
-      }
-      return res.status(503).json({ error: 'GEMINI_API_KEY is not set on the server, and this place has no cached quest.' });
+      const fromSeed = serveSeed();
+      if (fromSeed) return res.json(fromSeed);
+      const wiki = await wikiSummary(place, lang);
+      const fb = ai.atlasFallback(place, wiki, lang);
+      return res.json(cacheSet(key, { ...fb, origin: 'atlas-fallback', lang }));
     }
 
-    const { story, sources, grounded, model: storyModel } = await ai.storyFor(place);
-    const { quest, model: questModel } = await ai.questFor(place, story, profile);
-    const out = { story, sources, quest, grounded, models: { story: storyModel, quest: questModel } };
-    cacheSet(key, out);
-    res.json({ ...out, origin: 'gemini-live' });
+    try {
+      const { story, sources, grounded, model: storyModel } = await ai.storyFor(place, lang);
+      const { quest, model: questModel } = await ai.questFor(place, story, profile, lang);
+      const out = { story, sources, quest, grounded, lang, models: { story: storyModel, quest: questModel } };
+      cacheSet(key, out);
+      res.json({ ...out, origin: 'gemini-live' });
+    } catch (e) {
+      console.warn('[terra] live quest fell back to atlas survey:', e.message);
+      const wiki = await wikiSummary(place, lang);
+      const fb = ai.atlasFallback(place, wiki, lang);
+      res.json({ ...fb, origin: 'atlas-fallback', lang });
+    }
   } catch (e) {
     fail(res, e);
   }
@@ -148,7 +275,8 @@ function media(body, field = 'image') {
 app.post('/api/verify/photo', async (req, res) => {
   try {
     const { data, mimeType } = media(req.body, 'image');
-    const verdict = await ai.verifyPhoto({ task: req.body?.task || {}, place: req.body?.place || {}, data, mimeType });
+    const lang = pickLang(req);
+    const verdict = await ai.verifyPhoto({ task: req.body?.task || {}, place: req.body?.place || {}, data, mimeType, lang });
     res.json(verdict);
   } catch (e) {
     fail(res, e);
@@ -158,7 +286,8 @@ app.post('/api/verify/photo', async (req, res) => {
 app.post('/api/verify/sound', async (req, res) => {
   try {
     const { data, mimeType } = media(req.body, 'audio');
-    const verdict = await ai.verifySound({ task: req.body?.task || {}, place: req.body?.place || {}, data, mimeType });
+    const lang = pickLang(req);
+    const verdict = await ai.verifySound({ task: req.body?.task || {}, place: req.body?.place || {}, data, mimeType, lang });
     res.json(verdict);
   } catch (e) {
     fail(res, e);
@@ -169,7 +298,8 @@ app.post('/api/verify/sound', async (req, res) => {
 app.post('/api/journal', async (req, res) => {
   try {
     const { data, mimeType } = media(req.body, 'audio');
-    res.json(await ai.journal({ data, mimeType, placeName: String(req.body?.placeName || '').slice(0, 120) }));
+    const lang = pickLang(req);
+    res.json(await ai.journal({ data, mimeType, placeName: String(req.body?.placeName || '').slice(0, 120), lang }));
   } catch (e) {
     fail(res, e);
   }
@@ -191,34 +321,75 @@ app.post('/api/narrate', async (req, res) => {
 });
 
 /* ---------- D: recommendations over real candidates ---------- */
+const BUCKET_ROTATION = ['near-you', 'historical', 'nature', 'hidden-gem', 'somewhere-new', 'collection'];
+function bucketFor(place, index) {
+  if (place.category === 'history') return 'historical';
+  if (place.category === 'nature') return 'nature';
+  if (place.category === 'culture' || place.category === 'sacred') return index % 2 === 0 ? 'hidden-gem' : 'collection';
+  return BUCKET_ROTATION[index % BUCKET_ROTATION.length];
+}
+
 app.post('/api/recommend', async (req, res) => {
   try {
     const at = { lat: Number(req.body?.lat), lng: Number(req.body?.lng) };
     if (!Number.isFinite(at.lat)) return res.status(400).json({ error: 'lat and lng are required' });
     const done = new Set((req.body?.completed || []).map(String));
     const profile = req.body?.profile || {};
+    const lang = pickLang(req);
+    const zh = lang === 'zh';
 
     let pool = [];
     try {
-      pool = hasPlaces() ? (await nearby({ lat: at.lat, lng: at.lng, radius: Number(req.body?.radius) || 4000 })).places : [];
+      pool = hasPlaces() ? (await nearby({ lat: at.lat, lng: at.lng, radius: Number(req.body?.radius) || 4500, lang })).places : [];
     } catch (e) {
       console.error('[terra] recommend places fell back:', e.message);
     }
     if (!pool.length) {
-      pool = FALLBACK_PLACES.map((p) => ({ ...p, distance: Math.round(metresBetween(at, p)), category: p.category || categoryOf(p.types) }));
+      pool = (await globalFallbackNearby(at.lat, at.lng, 5000, lang)).places;
     }
 
-    const candidates = pool.filter((p) => !done.has(p.placeId)).sort((a, b) => a.distance - b.distance).slice(0, 18);
-    if (!candidates.length) return res.json({ picks: [], note: 'Everything nearby is already unlocked. Widen the radius.' });
+    const candidates = pool.filter((p) => !done.has(p.placeId)).sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)).slice(0, 18);
+    if (!candidates.length) {
+      return res.json({
+        picks: [],
+        note: zh
+          ? '附近坐标均已解锁！平移地图或搜索另一座城市，继续开拓未知领域。'
+          : 'Everything nearby is already unlocked. Pan or search a new city to explore further.',
+      });
+    }
+    const fallbackPick = (p, idx) => ({
+      ...p,
+      bucket: bucketFor(p, idx),
+      hook:
+        p.blurb ||
+        p.kind ||
+        (zh
+          ? `位于${p.cityZh || p.city || '附近区域'}的待解锁地标`
+          : `Unmapped ${p.category || 'landmark'} in ${p.city || 'this area'}`),
+      reason:
+        p.distance != null
+          ? zh
+            ? `距当前位置 ${p.distance < 1000 ? `${p.distance} 米` : `${(p.distance / 1000).toFixed(1)} 公里`}。`
+            : `${p.distance < 1000 ? `${p.distance} m` : `${(p.distance / 1000).toFixed(1)} km`} from your current position.`
+          : zh
+            ? '附近尚未拨开迷雾的坐标。'
+            : 'Unexplored ground nearby.',
+      minutes: 30,
+    });
+
     if (!ai.hasGemini()) {
       return res.json({
-        picks: candidates.slice(0, 6).map((p) => ({ ...p, bucket: 'near-you', hook: p.blurb || p.kind || 'Still under fog', reason: '', minutes: 30 })),
+        picks: candidates.slice(0, 6).map(fallbackPick),
         origin: 'distance-only',
       });
     }
 
-    const { picks, model } = await ai.recommend({ candidates, profile });
-    res.json({ picks: picks.length ? picks : candidates.slice(0, 6).map((p) => ({ ...p, bucket: 'near-you', hook: p.blurb || '', reason: `${p.distance} m away.`, minutes: 30 })), origin: 'gemini', model });
+    const { picks, model } = await ai.recommend({ candidates, profile, lang });
+    res.json({
+      picks: picks.length ? picks : candidates.slice(0, 6).map(fallbackPick),
+      origin: 'gemini',
+      model,
+    });
   } catch (e) {
     fail(res, e);
   }

@@ -1,10 +1,11 @@
 # Terra Incognita
 
-**The last unmapped place is where you live.**
+**Don't just visit the world. Unlock it.**
 
-Terra Incognita covers the real world in fog. You clear it by physically going somewhere,
-learning what actually happened on that ground, and proving you were there — then the map
-is yours and the place is stamped into your passport.
+Terra Incognita covers the entire real world in fog. You clear it by physically going
+somewhere — in your own neighbourhood or on the other side of Earth — learning what actually
+happened on that ground, and proving you were there. Then the map is yours and a country
+stamp is pressed into your passport.
 
 Built for **JustBuildLah with Gemini 4** (Singapore, 5 December 2026). Gemini is the game
 engine, not a chat box.
@@ -174,20 +175,14 @@ entering restricted or private areas, going off-trail, crossing barriers, acting
 or in traffic, photographing or approaching other people, or spending money to finish a
 required task. Places of worship, memorials and cemeteries get observational tasks only.
 
-## Demo Mode
+## Worldwide Demo Mode & Global Search
 
-GPS indoors is unreliable, and anyone opening the deployed link is not standing in
-Singapore. So Demo Mode is the front door, not a hidden setting: pick Fort Canning Park,
-Merlion Park, Chinatown, the Botanic Gardens or Kampong Glam and the whole loop plays from
-a chair.
+GPS indoors is unreliable, so Demo Mode is the front door:
 
-- Demo progress is a **separate save slot** from real exploration.
-- Every simulated position, record and stamp is labelled `simulated` in the UI.
-- **Reset demo** is on the standing-point screen.
-- The five demo landmarks ship with hand-checked pre-generated quests
-  (`server/seed/quests.json`) so a demo never waits on a cold quota. **Regenerate with
-  Gemini** in the quest sheet runs the real live pipeline instead, and the sheet always
-  says which one you are looking at.
+- **World Landmarks** across six continents (Rome, Tokyo, Paris, New York, London, Giza, Sydney) plus the five **Singapore** hackathon landmarks (Fort Canning Park, Merlion Park, Chinatown, Singapore Botanic Gardens, Kampong Glam) — all with hand-checked pre-generated quests (`server/seed/quests.json`).
+- **Global Search & Area Scan**: search any city, street or landmark on Earth from the splash screen or World Map HUD, or pan anywhere on the globe and tap **Scan this area** to discover real POIs via Google Places (with OpenStreetMap Nominatim + Wikipedia Geosearch fallbacks).
+- **Country & City Passport**: stamps record city, country and ISO country code, group by **Country**, **City**, **Category** or **Date**, and track multi-country achievements like **Globetrotter**.
+- Demo progress lives in a **separate save slot** from real GPS exploration and is labelled `simulated` everywhere.
 
 ---
 

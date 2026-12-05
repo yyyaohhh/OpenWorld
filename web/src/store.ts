@@ -1,4 +1,5 @@
 import type { Mode, Place, Quest, QuestBundle, Record_, Save, Task } from './types';
+import type { Lang } from './i18n';
 import { COMPLETION_BONUS } from './constants';
 
 const KEY = 'terra-incognita/v1';
@@ -14,12 +15,116 @@ const blankSave = (): Save => ({
 
 export type Store = { real: Save; demo: Save };
 
+const CONTINENT_BY_CC: Record<string, string> = {
+  SG: 'Asia', JP: 'Asia', CN: 'Asia', HK: 'Asia', TW: 'Asia', KR: 'Asia', IN: 'Asia',
+  TH: 'Asia', VN: 'Asia', MY: 'Asia', ID: 'Asia', PH: 'Asia', KH: 'Asia', AE: 'Asia',
+  QA: 'Asia', SA: 'Asia', TR: 'Asia', IL: 'Asia', NP: 'Asia', LK: 'Asia',
+  GB: 'Europe', FR: 'Europe', IT: 'Europe', DE: 'Europe', ES: 'Europe', PT: 'Europe',
+  GR: 'Europe', NL: 'Europe', BE: 'Europe', CH: 'Europe', AT: 'Europe', IE: 'Europe',
+  SE: 'Europe', NO: 'Europe', DK: 'Europe', FI: 'Europe', PL: 'Europe', CZ: 'Europe',
+  US: 'North America', CA: 'North America', MX: 'North America', CR: 'North America', PA: 'North America',
+  PE: 'South America', BR: 'South America', AR: 'South America', CL: 'South America', CO: 'South America',
+  EG: 'Africa', MA: 'Africa', ZA: 'Africa', KE: 'Africa', TZ: 'Africa', ET: 'Africa', NG: 'Africa',
+  AU: 'Oceania', NZ: 'Oceania', FJ: 'Oceania',
+};
+
+const KNOWN_META: Record<string, { unescoRef?: string; unescoYear?: number; iata?: string; airportTier?: 'large' | 'medium' }> = {
+  'seed:botanic-gardens': { unescoRef: '1483', unescoYear: 2015 },
+  'seed:colosseum': { unescoRef: '91', unescoYear: 1980 },
+  'seed:giza': { unescoRef: '86', unescoYear: 1979 },
+  'seed:sydney-opera': { unescoRef: '166', unescoYear: 2007 },
+  'seed:unesco-angkor': { unescoRef: '668', unescoYear: 1992 },
+  'seed:unesco-kiyomizu': { unescoRef: '688', unescoYear: 1994 },
+  'seed:unesco-mutianyu': { unescoRef: '438', unescoYear: 1987 },
+  'seed:unesco-taj-mahal': { unescoRef: '252', unescoYear: 1983 },
+  'seed:unesco-acropolis': { unescoRef: '404', unescoYear: 1987 },
+  'seed:unesco-stonehenge': { unescoRef: '373', unescoYear: 1986 },
+  'seed:unesco-statue-liberty': { unescoRef: '307', unescoYear: 1984 },
+  'seed:unesco-machu-picchu': { unescoRef: '274', unescoYear: 1983 },
+  'seed:airport-sin': { iata: 'SIN', airportTier: 'large' },
+  'seed:airport-hnd': { iata: 'HND', airportTier: 'large' },
+  'seed:airport-pek': { iata: 'PEK', airportTier: 'large' },
+  'seed:airport-dxb': { iata: 'DXB', airportTier: 'large' },
+  'seed:airport-lhr': { iata: 'LHR', airportTier: 'large' },
+  'seed:airport-cdg': { iata: 'CDG', airportTier: 'large' },
+  'seed:airport-jfk': { iata: 'JFK', airportTier: 'large' },
+  'seed:airport-syd': { iata: 'SYD', airportTier: 'large' },
+  'seed:airport-lcy': { iata: 'LCY', airportTier: 'medium' },
+  'seed:airport-xsp': { iata: 'XSP', airportTier: 'medium' },
+};
+
+export function inferContinent(countryCode?: string, country?: string): string {
+  const cc = (countryCode || '').trim().toUpperCase();
+  if (CONTINENT_BY_CC[cc]) return CONTINENT_BY_CC[cc];
+  const c = (country || '').toLowerCase();
+  if (/singapore|japan|china|india|cambodia|thailand|vietnam|korea|indonesia|malaysia|emirates|dubai|qatar|turkey/.test(c)) return 'Asia';
+  if (/italy|france|united kingdom|england|scotland|germany|spain|greece|portugal|switzerland|netherlands|austria/.test(c)) return 'Europe';
+  if (/united states|usa|canada|mexico/.test(c)) return 'North America';
+  if (/peru|brazil|argentina|chile|colombia|ecuador/.test(c)) return 'South America';
+  if (/egypt|morocco|south africa|kenya|tanzania/.test(c)) return 'Africa';
+  if (/australia|new zealand|fiji/.test(c)) return 'Oceania';
+  return '';
+}
+
+/** Infer city, country & continent from formattedAddress for legacy records. */
+export function resolvePlaceGeo(p: {
+  area?: string;
+  city?: string;
+  country?: string;
+  countryCode?: string;
+  continent?: string;
+  address?: string;
+}) {
+  let city = p.city?.trim() || '';
+  let country = p.country?.trim() || '';
+  const countryCode = p.countryCode?.trim() || '';
+
+  if ((!city || !country) && p.address) {
+    const parts = p.address
+      .split(',')
+      .map((s) => s.replace(/\b\d{4,7}\b/g, '').trim())
+      .filter(Boolean);
+    if (!country && parts.length >= 1) country = parts[parts.length - 1];
+    if (!city && parts.length >= 2) city = parts[parts.length - 2];
+  }
+  if (!city && p.area) city = p.area;
+  if (!city && country) city = country;
+  const continent = p.continent?.trim() || inferContinent(countryCode, country);
+  return {
+    city: city || 'Unknown City',
+    country: country || 'Unknown Country',
+    countryCode,
+    continent,
+  };
+}
+
+function hydrateSave(raw?: Partial<Save>): Save {
+  const base = { ...blankSave(), ...raw };
+  const records: Record<string, Record_> = {};
+  for (const [k, r] of Object.entries(base.records || {})) {
+    const geo = resolvePlaceGeo(r);
+    const meta = KNOWN_META[k] || {};
+    records[k] = {
+      ...r,
+      city: r.city || geo.city,
+      country: r.country || geo.country,
+      countryCode: r.countryCode || geo.countryCode,
+      continent: r.continent || geo.continent || undefined,
+      unescoRef: r.unescoRef || meta.unescoRef,
+      unescoYear: r.unescoYear || meta.unescoYear,
+      iata: r.iata || meta.iata,
+      airportTier: r.airportTier || meta.airportTier,
+    };
+  }
+  return { ...base, records };
+}
+
 export function load(): Store {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { real: blankSave(), demo: blankSave() };
     const parsed = JSON.parse(raw) as Partial<Store>;
-    return { real: { ...blankSave(), ...parsed.real }, demo: { ...blankSave(), ...parsed.demo } };
+    return { real: hydrateSave(parsed.real), demo: hydrateSave(parsed.demo) };
   } catch {
     return { real: blankSave(), demo: blankSave() };
   }
@@ -65,14 +170,15 @@ export function setTask(bundle: QuestBundle, taskId: string, patch: Partial<Task
   return { ...bundle, quest: { ...bundle.quest, tasks: bundle.quest.tasks.map((t) => (t.id === taskId ? { ...t, ...patch } : t)) } };
 }
 
-export function addTask(bundle: QuestBundle, title: string, xp: number): QuestBundle {
+export function addTask(bundle: QuestBundle, title: string, xp: number, lang: Lang = 'en'): QuestBundle {
   const id = `p${Date.now().toString(36)}`;
+  const zh = lang === 'zh';
   const task: Task = {
     id,
     title: title.slice(0, 90),
-    description: 'Your own challenge for this place.',
+    description: zh ? '你在此地设定的专属探索小目标。' : 'Your own personal challenge for this place.',
     type: 'personal',
-    criteria: 'Marked complete by you.',
+    criteria: zh ? '由你亲自确认完成。' : 'Marked complete by you.',
     required: false,
     xp,
     source: 'player',
@@ -81,43 +187,116 @@ export function addTask(bundle: QuestBundle, title: string, xp: number): QuestBu
   return { ...bundle, quest: { ...bundle.quest, tasks: [...bundle.quest.tasks, task] } };
 }
 
+export function editTask(bundle: QuestBundle, taskId: string, title: string): QuestBundle {
+  const clean = title.trim().slice(0, 90);
+  if (!clean) return bundle;
+  return setTask(bundle, taskId, { title: clean });
+}
+
 export function removeTask(bundle: QuestBundle, taskId: string): QuestBundle {
   return { ...bundle, quest: { ...bundle.quest, tasks: bundle.quest.tasks.filter((t) => t.id !== taskId) } };
 }
 
 /* ---------------- unlocking ---------------- */
-export function makeRecord(place: Place, bundle: QuestBundle, mode: Mode, existing?: Record_, photos: string[] = []): Record_ {
+export function makeRecord(
+  place: Place,
+  bundle: QuestBundle,
+  mode: Mode,
+  existing?: Record_,
+  photos: string[] = [],
+  unlockRadiusM?: number
+): Record_ {
   const q = bundle.quest;
+  const geo = resolvePlaceGeo(place);
+  const meta = KNOWN_META[place.placeId] || {};
   return {
     placeId: place.placeId,
     name: place.name,
+    nameZh: place.nameZh || existing?.nameZh,
     area: place.area,
+    areaZh: place.areaZh || existing?.areaZh,
+    city: place.city || existing?.city || geo.city,
+    cityZh: place.cityZh || existing?.cityZh,
+    country: place.country || existing?.country || geo.country,
+    countryZh: place.countryZh || existing?.countryZh,
+    countryCode: place.countryCode || existing?.countryCode || geo.countryCode,
+    continent: place.continent || existing?.continent || geo.continent || undefined,
+    iata: place.iata || existing?.iata || meta.iata,
+    airportTier: place.airportTier || existing?.airportTier || meta.airportTier,
+    unescoRef: place.unescoRef || existing?.unescoRef || meta.unescoRef,
+    unescoYear: place.unescoYear || existing?.unescoYear || meta.unescoYear,
     address: place.address,
     lat: place.lat,
     lng: place.lng,
-    category: place.category || 'landmark',
+    category: place.category || (meta.iata ? 'airport' : 'landmark'),
     questTitle: q.title,
     story: bundle.story,
     sources: bundle.sources || [],
     unlockedAt: existing?.unlockedAt ?? Date.now(),
+    unlockRadiusM: existing?.unlockRadiusM ?? unlockRadiusM,
     xp: q.tasks.filter((t) => t.done).reduce((n, t) => n + t.xp, 0) + COMPLETION_BONUS,
     tasksDone: doneCount(q),
     tasksTotal: q.tasks.length,
     mastered: allDone(q),
     photos: [...(existing?.photos ?? []), ...photos].slice(-3),
+    photoSpots: q.photoSpots?.length ? q.photoSpots : existing?.photoSpots,
     note: existing?.note ?? '',
     voice: existing?.voice,
     simulated: mode === 'demo',
   };
 }
 
-/* ---------------- achievements ---------------- */
+/* ---------------- collection statistics (Places Been style) ---------------- */
+export function collectionStats(save_: Save) {
+  const rs = Object.values(save_.records);
+  const continents = new Set<string>();
+  const countries = new Set<string>();
+  const countryCodes = new Set<string>();
+  const cities = new Set<string>();
+
+  let unescoSites = 0;
+  let largeAirports = 0;
+  let mediumAirports = 0;
+
+  for (const r of rs) {
+    const geo = resolvePlaceGeo(r);
+    if (geo.continent) continents.add(geo.continent);
+    if (geo.country && geo.country !== 'Unknown Country') countries.add(geo.country);
+    if (geo.countryCode) countryCodes.add(geo.countryCode.toUpperCase());
+    if (geo.city && geo.city !== 'Unknown City') cities.add(geo.city);
+    if (r.unescoRef) unescoSites++;
+    if (r.category === 'airport' || r.iata) {
+      if (r.airportTier === 'medium') mediumAirports++;
+      else largeAirports++;
+    }
+  }
+
+  // % of the 195 UN sovereign countries visited
+  const worldPct = Number(((countries.size / 195) * 100).toFixed(2));
+
+  return {
+    places: rs.length,
+    continents: continents.size,
+    countries: countries.size,
+    countryCodes: [...countryCodes],
+    cities: cities.size,
+    unescoSites,
+    largeAirports,
+    mediumAirports,
+    totalAirports: largeAirports + mediumAirports,
+    worldPct,
+  };
+}
+
+/* ---------------- global achievements ---------------- */
 export type Achievement = { id: string; name: string; hint: string; got: boolean; progress: string };
 
-export function achievements(save_: Save): Achievement[] {
+export function achievements(save_: Save, lang: Lang = 'en'): Achievement[] {
   const rs = Object.values(save_.records);
+  const stats = collectionStats(save_);
   const by = (cat: string) => rs.filter((r) => r.category === cat).length;
-  const cities = new Set(rs.map((r) => r.area || r.address?.split(',').slice(-2, -1)[0] || 'unknown'));
+  const zh = lang === 'zh';
+
   const mk = (id: string, name: string, hint: string, have: number, need: number): Achievement => ({
     id,
     name,
@@ -126,11 +305,13 @@ export function achievements(save_: Save): Achievement[] {
     progress: `${Math.min(have, need)}/${need}`,
   });
   return [
-    mk('first', 'First Light', 'Unlock your first place', rs.length, 1),
-    mk('heritage', 'Heritage Hunter', 'Unlock 5 historical places', by('history'), 5),
-    mk('nature', 'Nature Explorer', 'Unlock 5 green places', by('nature'), 5),
-    mk('urban', 'Urban Wanderer', 'Unlock 10 places in all', rs.length, 10),
-    mk('districts', 'Ground Covered', 'Unlock places in 5 districts', cities.size, 5),
-    mk('master', 'Completionist', 'Master a place by finishing every task', rs.filter((r) => r.mastered).length, 1),
+    mk('first', zh ? '初踏征途' : 'First Adventure', zh ? '在全球任意地点解锁第一枚探索印章' : 'Complete your first location anywhere in the world', rs.length, 1),
+    mk('globetrotter', zh ? '环球行者' : 'Globetrotter', zh ? '在至少 2 个不同国家或地区解锁探索坐标' : 'Explore and unlock locations in multiple countries', stats.countries, 2),
+    mk('unesco', zh ? '世遗守护者' : 'World Heritage Keeper', zh ? '解锁 3 处联合国教科文组织世界遗产' : 'Unlock 3 UNESCO World Heritage Sites', stats.unescoSites, 3),
+    mk('skyfarer', zh ? '云端航行家' : 'Skyfarer', zh ? '收集 3 枚全球机场 IATA 航空印章' : 'Collect 3 Airport flight stamps around the world', stats.totalAirports, 3),
+    mk('heritage', zh ? '古迹寻踪人' : 'Heritage Hunter', zh ? '探索并解锁 5 处历史古迹地标' : 'Explore 5 historical landmarks', by('history'), 5),
+    mk('nature', zh ? '山野博物家' : 'Nature Explorer', zh ? '探索并解锁 5 处自然公园或生态景点' : 'Explore 5 natural attractions or parks', by('nature'), 5),
+    mk('urban', zh ? '城市漫游家' : 'Urban Wanderer', zh ? '累计解锁 10 处城市探索坐标' : 'Explore 10 locations across cities', rs.length, 10),
+    mk('master', zh ? '传奇大制图师' : 'Master Cartographer', zh ? '在一处地点完成全部必做与选做挑战（精通）' : 'Master a location by completing every optional & personal challenge', rs.filter((r) => r.mastered).length, 1),
   ];
 }

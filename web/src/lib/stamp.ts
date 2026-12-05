@@ -6,6 +6,8 @@ const PALETTES: Record<string, { ink: string; wash: string; accent: string }> = 
   sacred: { ink: '#9a7bc8', wash: '#211a2d', accent: '#c6aeee' },
   food: { ink: '#d08a3a', wash: '#2a1d10', accent: '#f3bd77' },
   landmark: { ink: '#6a9bc3', wash: '#141f2b', accent: '#a6cdea' },
+  airport: { ink: '#4d9de0', wash: '#102033', accent: '#9ed2ff' },
+  unesco: { ink: '#d6ae3e', wash: '#271e0d', accent: '#f7df94' },
 };
 
 export const hash = (s: string) => {
@@ -23,8 +25,9 @@ export type StampSkin = {
   teeth: number;
 };
 
-export function skinFor(placeId: string, category = 'landmark'): StampSkin {
+export function skinFor(placeId: string, category = 'landmark', opts?: { unesco?: boolean; airport?: boolean }): StampSkin {
   const h = hash(placeId);
-  const p = PALETTES[category] || PALETTES.landmark;
+  const key = opts?.airport || category === 'airport' ? 'airport' : opts?.unesco ? 'unesco' : category;
+  const p = PALETTES[key] || PALETTES.landmark;
   return { ...p, motif: h % 6, rotation: ((h >> 5) % 11) - 5, teeth: 13 + ((h >> 9) % 4) };
 }
