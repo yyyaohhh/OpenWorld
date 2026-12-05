@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Compass, Loader2, Moon, Navigation, Search, Sun } from 'lucide-react';
+import { ArrowUpRight, Compass, Cpu, Loader2, Moon, Navigation, Search, Sun } from 'lucide-react';
 import type { Place } from '../types';
 import { searchPlaces } from '../api';
 import { resolvePlaceGeo } from '../store';
@@ -20,6 +20,7 @@ type Props = {
   onDismiss?: () => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  onOpenAiSettings?: () => void;
 };
 
 export default function Splash({
@@ -35,6 +36,7 @@ export default function Splash({
   onDismiss,
   theme,
   onToggleTheme,
+  onOpenAiSettings,
 }: Props) {
   const { lang, zh, placeName, placeArea, placeCity, placeCountry } = useI18n();
   const [picking, setPicking] = useState(false);
@@ -93,6 +95,17 @@ export default function Splash({
           {canDismiss && onDismiss && (
             <button type="button" className="splash-return-link" onClick={onDismiss}>
               {zh ? '返回地图' : 'Back to map'}
+            </button>
+          )}
+          {onOpenAiSettings && (
+            <button
+              type="button"
+              className="tool"
+              onClick={onOpenAiSettings}
+              aria-label={zh ? 'AI 模型与本地大模型设置' : 'AI Provider & Local LLM Settings'}
+              title={zh ? '自定义 AI API Key / 本地大模型' : 'Custom AI API Key / Local LLM'}
+            >
+              <Cpu size={16} />
             </button>
           )}
           <LangSwitch />

@@ -37,14 +37,14 @@ type Props = {
 const ORIGIN_LABEL_EN: Record<string, string> = {
   'seed-cache': 'curated quest',
   'memory-cache': 'cached quest',
-  'gemini-live': 'generated live by Gemini',
+  'gemini-live': 'generated live by AI',
   'atlas-fallback': 'field survey',
 };
 
 const ORIGIN_LABEL_ZH: Record<string, string> = {
   'seed-cache': '精选考据任务',
   'memory-cache': '已缓存任务',
-  'gemini-live': 'Gemini 实时生成',
+  'gemini-live': 'AI 实时生成',
   'atlas-fallback': '实地踏勘模式',
 };
 
@@ -136,8 +136,8 @@ export default function QuestSheet(p: Props) {
               <div className="dots"><i /><i /><i /></div>
               <div className="tiny faint">
                 {zh
-                  ? `Gemini 正在考证「${dispName}」的历史细节并生成专属任务…`
-                  : `Gemini is reading up on ${dispName} and writing your quest…`}
+                  ? `AI 正在考证「${dispName}」的历史细节并生成专属任务…`
+                  : `AI is reading up on ${dispName} and writing your quest…`}
               </div>
             </div>
           )}

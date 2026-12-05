@@ -55,7 +55,7 @@ export default function MapView({
   const glRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const { zh, placeName, placeCity } = useI18n();
+  const { lang, zh, placeName, placeCity } = useI18n();
   const mapRef = useRef<any>(null);
   const [paper, setPaper] = useState(false);
   const camRef = useRef<Cam>({ centre, zoom: 15 });
@@ -70,7 +70,7 @@ export default function MapView({
       onMapError?.(latest.current.zh ? '未配置 Google Maps 密钥，已切换为离线纸质海图。' : 'Offline paper map — no Maps key set.');
       return;
     }
-    loadGoogleMaps(mapsKey)
+    loadGoogleMaps(mapsKey, lang)
       .then((maps) => {
         if (dead || !glRef.current) return;
         mapRef.current = new maps.Map(glRef.current, {

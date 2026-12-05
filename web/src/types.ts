@@ -180,11 +180,41 @@ export type Verdict = {
   model?: string;
 };
 
+export type AiMode = 'env' | 'openai' | 'local' | 'off';
+
+export type AiSettings = {
+  mode: AiMode;
+  activeProvider: 'openai' | 'local' | 'gemini' | 'off';
+  baseUrl: string;
+  model: string;
+  visionModel: string;
+  hasSavedKey: boolean;
+  hasEnvKey: boolean;
+  enabled: boolean;
+  label: string;
+  labelZh?: string;
+};
+
+export type DbStats = {
+  engine: string;
+  sqliteVersion: string;
+  journalMode: string;
+  dbPath: string;
+  sizeBytes: number;
+  recordsCount: number;
+  activeQuestsCount: number;
+  photosCount: number;
+  cacheCount: number;
+  updatedAt: number | null;
+};
+
 export type Config = {
   mapsKey: string;
   unlockRadiusM: number;
   arrivalRadiusM: number;
   hasGemini: boolean;
+  aiSettings?: AiSettings;
+  dbStats?: DbStats;
   hasNeuralTts?: boolean;
   hasPlaces: boolean;
   demoLocations: Place[];

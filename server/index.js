@@ -6,6 +6,24 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as ai from './gemini.js';
+import {
+  dbCacheGet,
+  dbCacheSet,
+  exportBackupBundle,
+  getDbStats,
+  getPhotoBlob,
+  getStoreFromDb,
+  importBackupBundle,
+  mergeStoreIntoDb,
+  saveStoreToDb,
+} from './db.js';
+import {
+  detectOpenAiCompatibleModels,
+  getActiveAiConfig,
+  getPublicAiSettings,
+  saveUserAiSettings,
+  testAiConnection,
+} from './aiConfig.js';
 import { hasLocalNeuralTts, resolveVoiceProfileKey, synthesizeGentleVoice, warmUpTts } from './tts.js';
 import {
   nearby,
@@ -35,21 +53,32 @@ import { QUESTS_ZH } from './seed/questsZh.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = express();
-app.use(express.json({ limit: '14mb' }));
+app.use(express.json({ limit: '28mb' }));
 
 const SEED = JSON.parse(readFileSync(join(here, 'seed/quests.json'), 'utf8'));
 const UNLOCK_RADIUS_M = Number(process.env.UNLOCK_RADIUS_M) || 150;
 
-/* ---------- tiny TTL cache: keeps the demo fast and the quota intact ---------- */
+/* ---------- Two-tier TTL cache: L1 memory + L2 persistent SQLite (.data/terra.db) ---------- */
 const cache = new Map();
-const TTL = 60 * 60 * 1000;
+const TTL = 6 * 60 * 60 * 1000;
 const cacheGet = (k) => {
   const hit = cache.get(k);
-  if (!hit) return null;
-  if (Date.now() - hit.at > TTL) return cache.delete(k), null;
-  return hit.value;
+  if (hit) {
+    if (Date.now() - hit.at <= TTL) return hit.value;
+    cache.delete(k);
+  }
+  const persisted = dbCacheGet('api', k);
+  if (persisted !== null) {
+    cache.set(k, { at: Date.now(), value: persisted });
+    return persisted;
+  }
+  return null;
 };
-const cacheSet = (k, value) => (cache.set(k, { at: Date.now(), value }), value);
+const cacheSet = (k, value) => {
+  cache.set(k, { at: Date.now(), value });
+  dbCacheSet('api', k, value, TTL);
+  return value;
+};
 
 const fail = (res, e) => {
   const status = e?.status && e.status >= 400 && e.status < 600 ? e.status : 500;
@@ -108,6 +137,8 @@ app.get('/api/config', (_req, res) => {
     unlockRadiusM: UNLOCK_RADIUS_M,
     arrivalRadiusM: Math.max(60, Math.round(UNLOCK_RADIUS_M * 0.8)),
     hasGemini: ai.hasGemini(),
+    aiSettings: getPublicAiSettings(),
+    dbStats: getDbStats(),
     hasNeuralTts: hasLocalNeuralTts() || ai.hasGemini(),
     hasPlaces: hasPlaces(),
     demoLocations: DEMO_LOCATIONS,
@@ -119,13 +150,111 @@ app.get('/api/config', (_req, res) => {
   });
 });
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, gemini: ai.hasGemini(), places: hasPlaces() }));
+app.get('/api/health', (_req, res) =>
+  res.json({ ok: true, ai: getActiveAiConfig().label, db: getDbStats(), gemini: ai.hasGemini(), places: hasPlaces() })
+);
+
+/* ---------- Local SQLite Database (.data/terra.db) store, photos & backup ---------- */
+app.get('/api/db/stats', (_req, res) => {
+  try {
+    res.json(getDbStats());
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.get('/api/db/store', (_req, res) => {
+  try {
+    res.json(getStoreFromDb());
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.put('/api/db/store', (req, res) => {
+  try {
+    res.json(saveStoreToDb(req.body?.store || req.body));
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.post('/api/db/sync', (req, res) => {
+  try {
+    res.json({ ...mergeStoreIntoDb(req.body?.store || req.body), migrated: true });
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.get('/api/db/photos/:photoId', (req, res) => {
+  try {
+    const blob = getPhotoBlob(req.params.photoId);
+    if (!blob) return res.status(404).end();
+    res.setHeader('Content-Type', blob.mimeType);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.send(blob.data);
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.get('/api/db/export', (_req, res) => {
+  try {
+    const bundle = exportBackupBundle();
+    const day = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="terra-incognita-backup-${day}.json"`);
+    res.send(JSON.stringify(bundle, null, 2));
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.post('/api/db/import', (req, res) => {
+  try {
+    const strategy = req.body?.strategy === 'replace' ? 'replace' : 'merge';
+    const payload = req.body?.backup || req.body;
+    res.json(importBackupBundle(payload, strategy));
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.get('/api/ai-settings', (_req, res) => {
+  res.json(getPublicAiSettings());
+});
+
+app.post('/api/ai-settings', (req, res) => {
+  try {
+    res.json(saveUserAiSettings(req.body || {}));
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.post('/api/ai-settings/test', async (req, res) => {
+  try {
+    res.json(await testAiConnection(req.body || {}));
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.post('/api/ai-settings/models', async (req, res) => {
+  try {
+    res.json(await detectOpenAiCompatibleModels(req.body?.baseUrl, req.body?.apiKey));
+  } catch (e) {
+    fail(res, e);
+  }
+});
 
 app.post('/api/photo-spots', async (req, res) => {
   try {
+    const lang = pickLang(req);
     const place = asPlace(req.body?.place || {});
     const photoSpots = buildDefaultPhotoSpots(place);
-    const { spotPhotos, placePhotos } = await resolvePlaceSpotPhotos({ place, spots: photoSpots });
+    const { spotPhotos, placePhotos } = await resolvePlaceSpotPhotos({ place, spots: photoSpots, lang });
     res.json({ photoSpots, spotPhotos, placePhotos });
   } catch (e) {
     fail(res, e);
@@ -134,13 +263,14 @@ app.post('/api/photo-spots', async (req, res) => {
 
 app.post('/api/place-photos', async (req, res) => {
   try {
+    const lang = pickLang(req);
     const place = asPlace(req.body?.place || {});
     const spots = Array.isArray(req.body?.spots) ? req.body.spots.slice(0, 4) : [];
     const spotSig = spots.map((s) => String(s?.title || '').slice(0, 40)).join('|');
-    const key = `place-photos:v1:${place.placeId || `${place.name}:${place.lat?.toFixed(3)}`}:${spotSig}`;
+    const key = `place-photos:v2:${lang}:${place.placeId || `${place.name}:${place.lat?.toFixed(3)}`}:${spotSig}`;
     const cached = cacheGet(key);
     if (cached) return res.json(cached);
-    const out = await resolvePlaceSpotPhotos({ place, spots });
+    const out = await resolvePlaceSpotPhotos({ place, spots, lang });
     res.json(cacheSet(key, out));
   } catch (e) {
     fail(res, e);
@@ -389,7 +519,8 @@ app.post('/api/quest', async (req, res) => {
     }
 
     try {
-      const { story, sources, grounded, model: storyModel } = await ai.storyFor(place, lang);
+      const wikiForAi = await wikiSummary(place, lang);
+      const { story, sources, grounded, model: storyModel } = await ai.storyFor(place, lang, wikiForAi);
       const { quest, model: questModel } = await ai.questFor(place, story, profile, lang);
       const out = { story, sources, quest, grounded, lang, models: { story: storyModel, quest: questModel } };
       cacheSet(key, out);
@@ -581,6 +712,10 @@ app.get('*', (_req, res) => res.sendFile(join(dist, 'index.html'), (err) => err 
 
 const port = process.env.PORT || 8080;
 app.listen(port, () => {
-  console.log(`[terra] listening on :${port}  gemini=${ai.hasGemini()} neuralTts=${hasLocalNeuralTts()} places=${hasPlaces()} unlockRadius=${UNLOCK_RADIUS_M}m`);
+  const aiCfg = getActiveAiConfig();
+  const dbInfo = getDbStats();
+  console.log(
+    `[terra] listening on :${port}  db=${dbInfo.dbPath}(SQLite ${dbInfo.sqliteVersion}) ai=${aiCfg.label} neuralTts=${hasLocalNeuralTts()} places=${hasPlaces()} unlockRadius=${UNLOCK_RADIUS_M}m`
+  );
   void warmUpTts();
 });

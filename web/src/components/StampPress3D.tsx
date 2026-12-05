@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookMarked, Landmark, Plane, RotateCcw, Sparkles, X } from 'lucide-react';
 import type { Record_ } from '../types';
 import { resolvePlaceGeo } from '../store';
-import { useI18n } from '../i18n';
+import { localizeQuestTitle, useI18n } from '../i18n';
 import Stamp from './Stamp';
 
 type Props = {
@@ -272,7 +272,7 @@ export default function StampPress3D({ record, isReplay = false, onClose, onOpen
                 : `Fog Cleared${where ? ` · ${where}` : ''}`}
           </span>
           <h2>{dispName}</h2>
-          <p className="muted" style={{ margin: '2px 0 0', fontSize: 13.5 }}>{record.questTitle}</p>
+          <p className="muted" style={{ margin: '2px 0 0', fontSize: 13.5 }}>{localizeQuestTitle(record.questTitle, zh)}</p>
           {!isReplay && (
             <div className="unlock-xp">
               {zh ? `+${record.xp} XP · 专属印章已压印至你的探索护照` : `+${record.xp} XP · Stamp embossed in your passport`}

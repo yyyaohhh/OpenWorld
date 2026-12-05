@@ -195,8 +195,8 @@ export default function Discover({ at, save, onStart, onInterests, onMinutes, on
         {origin === 'distance-only' && (
           <p className="tiny faint" style={{ marginTop: 10 }}>
             {zh
-              ? '当前按距离与类别排序，在 .env 中配置 GEMINI_API_KEY 可启用 AI 个性化推荐语。'
-              : 'Sorted by proximity and category. Add GEMINI_API_KEY in .env for AI itinerary hooks.'}
+              ? '当前按距离与类别排序，在顶部 AI 设置或 .env 中配置任意 AI 接口或本地大模型可启用个性化推荐语。'
+              : 'Sorted by proximity and category. Configure any AI API key or local LLM in AI Settings (or .env) for tailored hooks.'}
           </p>
         )}
       </div>

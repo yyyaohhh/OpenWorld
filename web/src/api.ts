@@ -1,4 +1,5 @@
-import type { Config, PhotoSpot, Place, QuestBundle, SpotRefPhoto, Task, Verdict } from './types';
+import type { AiMode, AiSettings, Config, DbStats, PhotoSpot, Place, QuestBundle, SpotRefPhoto, Task, Verdict } from './types';
+import type { Store } from './store';
 import type { Lang } from './i18n';
 import { getSavedLang } from './i18n';
 
@@ -37,16 +38,75 @@ export const getQuest = (
   lang: Lang = getSavedLang()
 ) => post<QuestBundle>('/api/quest', { place, profile, fresh, lang });
 
-export const getPhotoSpots = (place: Partial<Place>) =>
+export const getPhotoSpots = (place: Partial<Place>, lang: Lang = getSavedLang()) =>
   post<{ photoSpots: PhotoSpot[]; spotPhotos?: SpotRefPhoto[][]; placePhotos?: SpotRefPhoto[] }>('/api/photo-spots', {
     place,
+    lang,
   });
 
-export const getPlaceSpotPhotos = (place: Partial<Place>, spots: PhotoSpot[]) =>
+export const getPlaceSpotPhotos = (place: Partial<Place>, spots: PhotoSpot[], lang: Lang = getSavedLang()) =>
   post<{ spotPhotos: SpotRefPhoto[][]; placePhotos: SpotRefPhoto[] }>('/api/place-photos', {
     place,
     spots,
+    lang,
   });
+
+export const getAiSettings = () => fetch('/api/ai-settings').then((r) => r.json() as Promise<AiSettings>);
+
+export const saveAiSettings = (payload: {
+  mode: AiMode;
+  baseUrl?: string;
+  apiKey?: string;
+  model?: string;
+  visionModel?: string;
+  reset?: boolean;
+}) => post<AiSettings>('/api/ai-settings', payload);
+
+export const testAiSettings = (payload: {
+  mode: AiMode;
+  baseUrl?: string;
+  apiKey?: string;
+  model?: string;
+}) => post<{ ok: boolean; model: string; latencyMs: number; models?: string[] }>('/api/ai-settings/test', payload);
+
+export const detectAiModels = (baseUrl: string, apiKey?: string) =>
+  post<{ models: string[] }>('/api/ai-settings/models', { baseUrl, apiKey });
+
+export const getDbStats = () => fetch('/api/db/stats').then((r) => r.json() as Promise<DbStats>);
+
+export const getDbStore = () =>
+  fetch('/api/db/store').then((r) => r.json() as Promise<{ store: Store; hasData: boolean; stats: DbStats }>);
+
+export async function saveDbStore(store: Store): Promise<{ store: Store; stats: DbStats }> {
+  const res = await fetch('/api/db/store', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ store }),
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `${res.status} ${res.statusText}`);
+  return res.json() as Promise<{ store: Store; stats: DbStats }>;
+}
+
+export const syncDbStore = (store: Store) =>
+  post<{ store: Store; stats: DbStats; migrated: boolean }>('/api/db/sync', { store });
+
+export const importDbBackup = (backup: unknown, strategy: 'merge' | 'replace' = 'merge') =>
+  post<{ store: Store; stats: DbStats }>('/api/db/import', { backup, strategy });
+
+export async function downloadDbBackup(): Promise<void> {
+  const res = await fetch('/api/db/export');
+  if (!res.ok) throw new Error('Could not export database backup');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const day = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `terra-incognita-backup-${day}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
 export const verifyPhoto = (
   task: Task,

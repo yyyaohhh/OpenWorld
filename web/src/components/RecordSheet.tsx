@@ -4,7 +4,7 @@ import type { Record_ } from '../types';
 import { getQuest, sendJournal } from '../api';
 import { resolvePlaceGeo } from '../store';
 import { startRecording, type Recorder } from '../lib/media';
-import { LangSwitch, useI18n } from '../i18n';
+import { LangSwitch, localizeQuestTitle, useI18n } from '../i18n';
 import Narration from './Narration';
 import PhotoGuide from './PhotoGuide';
 import Stamp from './Stamp';
@@ -103,7 +103,7 @@ export default function RecordSheet({ record, onChange, onReplayStamp, onClose, 
     }
   };
 
-  const shownQuestTitle = localizedCopy?.questTitle || record.questTitle;
+  const shownQuestTitle = localizeQuestTitle(localizedCopy?.questTitle || record.questTitle, zh);
   const shownStory = localizedCopy?.story || record.story;
 
   return (
@@ -237,7 +237,7 @@ export default function RecordSheet({ record, onChange, onReplayStamp, onClose, 
           <button className="btn btn-sm" style={{ marginTop: 9 }} disabled={busy} onClick={toggle}>
             {busy ? (
               <>
-                <Loader2 size={14} className="spin" /> {zh ? 'Gemini 正在转录语音…' : 'Gemini is listening…'}
+                <Loader2 size={14} className="spin" /> {zh ? 'AI 正在转录语音…' : 'AI is listening…'}
               </>
             ) : recording ? (
               <>

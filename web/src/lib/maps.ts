@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { getSavedLang, type Lang } from '../i18n';
+
 let pending: Promise<any> | null = null;
 
-export function loadGoogleMaps(key: string): Promise<any> {
+export function loadGoogleMaps(key: string, lang: Lang = getSavedLang()): Promise<any> {
   if (!key) return Promise.reject(new Error('No Maps browser key configured'));
   if ((window as any).google?.maps) return Promise.resolve((window as any).google.maps);
   if (pending) return pending;
@@ -11,7 +13,8 @@ export function loadGoogleMaps(key: string): Promise<any> {
     (window as any)[cbName] = () => resolve((window as any).google.maps);
     const s = document.createElement('script');
     s.async = true;
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&callback=${cbName}`;
+    const mapLang = lang === 'zh' ? 'zh-CN' : 'en';
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&language=${mapLang}&v=weekly&loading=async&callback=${cbName}`;
     s.onerror = () => reject(new Error('Google Maps JavaScript API failed to load. Check the key and its referrer restrictions.'));
     document.head.appendChild(s);
     setTimeout(() => reject(new Error('Google Maps timed out')), 12000);

@@ -126,12 +126,27 @@ function hydrateSave(raw?: Partial<Save>): Save {
   return { ...base, records };
 }
 
+export function hydrateStore(raw?: Partial<Store>): Store {
+  return { real: hydrateSave(raw?.real), demo: hydrateSave(raw?.demo) };
+}
+
+export function hasAnyLocalProgress(store: Store): boolean {
+  return (
+    Object.keys(store.real.records).length > 0 ||
+    Object.keys(store.demo.records).length > 0 ||
+    Object.keys(store.real.active).length > 0 ||
+    Object.keys(store.demo.active).length > 0 ||
+    store.real.xp > 0 ||
+    store.demo.xp > 0
+  );
+}
+
 export function load(): Store {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { real: blankSave(), demo: blankSave() };
     const parsed = JSON.parse(raw) as Partial<Store>;
-    return { real: hydrateSave(parsed.real), demo: hydrateSave(parsed.demo) };
+    return hydrateStore(parsed);
   } catch {
     return { real: blankSave(), demo: blankSave() };
   }
@@ -245,7 +260,7 @@ export function makeRecord(
     tasksDone: doneCount(q),
     tasksTotal: q.tasks.length,
     mastered: allDone(q),
-    photos: [...(existing?.photos ?? []), ...photos].slice(-3),
+    photos: [...(existing?.photos ?? []), ...photos].slice(-12),
     photoSpots: q.photoSpots?.length ? q.photoSpots : existing?.photoSpots,
     note: existing?.note ?? '',
     voice: existing?.voice,

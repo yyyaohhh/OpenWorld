@@ -8,10 +8,11 @@ export function getSavedLang(): Lang {
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (saved === 'en' || saved === 'zh') return saved;
+    if (typeof navigator !== 'undefined' && /^zh\b/i.test(navigator.language || '')) return 'zh';
   } catch {
     /* ignore */
   }
-  return 'zh';
+  return 'en';
 }
 
 const SEED_ZH_MAP: Record<
@@ -152,6 +153,82 @@ const CITY_ZH_BY_NAME: Record<string, string> = {
   'unknown city': '未知城市',
 };
 
+const COUNTRY_EN_BY_CC: Record<string, string> = {
+  SG: 'Singapore',
+  JP: 'Japan',
+  CN: 'China',
+  HK: 'Hong Kong',
+  MO: 'Macau',
+  TW: 'Taiwan',
+  KR: 'South Korea',
+  IN: 'India',
+  TH: 'Thailand',
+  VN: 'Vietnam',
+  MY: 'Malaysia',
+  ID: 'Indonesia',
+  PH: 'Philippines',
+  KH: 'Cambodia',
+  AE: 'United Arab Emirates',
+  QA: 'Qatar',
+  SA: 'Saudi Arabia',
+  TR: 'Turkey',
+  GB: 'United Kingdom',
+  FR: 'France',
+  IT: 'Italy',
+  DE: 'Germany',
+  ES: 'Spain',
+  PT: 'Portugal',
+  GR: 'Greece',
+  NL: 'Netherlands',
+  BE: 'Belgium',
+  CH: 'Switzerland',
+  AT: 'Austria',
+  IE: 'Ireland',
+  SE: 'Sweden',
+  NO: 'Norway',
+  DK: 'Denmark',
+  FI: 'Finland',
+  IS: 'Iceland',
+  PL: 'Poland',
+  CZ: 'Czechia',
+  HU: 'Hungary',
+  US: 'United States',
+  CA: 'Canada',
+  MX: 'Mexico',
+  PE: 'Peru',
+  BR: 'Brazil',
+  AR: 'Argentina',
+  CL: 'Chile',
+  CO: 'Colombia',
+  EG: 'Egypt',
+  MA: 'Morocco',
+  ZA: 'South Africa',
+  KE: 'Kenya',
+  TZ: 'Tanzania',
+  AU: 'Australia',
+  NZ: 'New Zealand',
+};
+
+const CITY_EN_BY_ZH: Record<string, string> = Object.fromEntries(
+  Object.entries(CITY_ZH_BY_NAME).map(([en, zhName]) => [
+    zhName,
+    en.replace(/\b\w/g, (c) => c.toUpperCase()),
+  ])
+);
+
+const COUNTRY_EN_BY_ZH: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(COUNTRY_ZH_BY_CC).map(([cc, zhName]) => [zhName, COUNTRY_EN_BY_CC[cc] || cc])
+  ),
+  未知国家: 'Unknown Country',
+};
+
+export function localizeQuestTitle(raw: string | undefined, zh: boolean): string {
+  const s = raw || '';
+  if (!zh && s === '过往足迹点亮 · 迷雾已驱散') return 'Visited Footprint · Fog Cleared';
+  if (zh && s === 'Visited Footprint · Fog Cleared') return '过往足迹点亮 · 迷雾已驱散';
+  return s;
+}
 const CONTINENT_ZH: Record<string, string> = {
   Asia: '亚洲',
   Europe: '欧洲',
@@ -260,7 +337,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         const raw = p.areaZh || seed(p)?.areaZh || p.area || '';
         return CITY_ZH_BY_NAME[raw.toLowerCase()] || raw;
       }
-      return p.area || '';
+      const raw = p.area || '';
+      return CITY_EN_BY_ZH[raw] || raw;
     };
 
     const placeCity = (p?: PlaceLike | null) => {
@@ -269,7 +347,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         const raw = p.cityZh || seed(p)?.cityZh || p.city || '';
         return CITY_ZH_BY_NAME[raw.toLowerCase()] || raw;
       }
-      return p.city || '';
+      const raw = p.city || '';
+      return CITY_EN_BY_ZH[raw] || raw;
     };
 
     const placeCountry = (p?: PlaceLike | null) => {
@@ -282,13 +361,17 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         const raw = p.country || '';
         return COUNTRY_ZH_BY_NAME[raw.toLowerCase()] || raw;
       }
-      return p.country || '';
+      const cc = (p.countryCode || '').toUpperCase();
+      const raw = p.country || '';
+      if (raw && !/[\u4e00-\u9fff]/.test(raw)) return raw;
+      if (cc && COUNTRY_EN_BY_CC[cc]) return COUNTRY_EN_BY_CC[cc];
+      return COUNTRY_EN_BY_ZH[raw] || raw;
     };
 
     const countryByCode = (cc: string) => {
       const upper = (cc || '').toUpperCase();
       if (zh && COUNTRY_ZH_BY_CC[upper]) return COUNTRY_ZH_BY_CC[upper];
-      return upper;
+      return COUNTRY_EN_BY_CC[upper] || upper;
     };
 
     const continentLabel = (c?: string) => {
@@ -337,10 +420,10 @@ export function LangSwitch({ className = '' }: { className?: string }) {
       type="button"
       className={`lang-switch ${className}`.trim()}
       onClick={toggleLang}
-      title={zh ? 'Switch to English' : '切换为中文'}
-      aria-label={zh ? 'Switch language to English' : '切换语言为中文'}
+      title={zh ? 'Switch to English' : 'Switch to Chinese'}
+      aria-label={zh ? 'Switch language to English' : 'Switch language to Chinese'}
     >
-      <span className={zh ? 'on' : ''}>中</span>
+      <span className={zh ? 'on' : ''}>{zh ? '中' : 'ZH'}</span>
       <i>/</i>
       <span className={!zh ? 'on' : ''}>EN</span>
     </button>

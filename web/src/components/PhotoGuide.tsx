@@ -38,14 +38,14 @@ const FRAMING_INFO: Record<PhotoFraming, { zh: string; en: string }> = {
 
 const clientSpotPhotoCache = new Map<string, SpotRefPhoto[][]>();
 
-function buildOptimisticGalleries(place: Partial<Place>, count: number): SpotRefPhoto[][] {
+function buildOptimisticGalleries(place: Partial<Place>, count: number, zh: boolean): SpotRefPhoto[][] {
   const tokens = place.placePhotos?.length
     ? place.placePhotos
     : place.photo
       ? [{ name: place.photo }]
       : [];
   if (!tokens.length || count <= 0) return [];
-  const label = place.nameZh || place.name || '';
+  const label = zh ? place.nameZh || place.name || '' : place.name || '';
   const items: SpotRefPhoto[] = tokens.map((ph) => ({
     url: `/api/places/photo?name=${encodeURIComponent(ph.name)}&w=960`,
     placeLabel: label,
@@ -62,7 +62,7 @@ function buildOptimisticGalleries(place: Partial<Place>, count: number): SpotRef
 }
 
 export default function PhotoGuide({ place, spots: propSpots, arrived = false, existingTaskTitles = [], onAddChallenge }: Props) {
-  const { zh, placeName } = useI18n();
+  const { lang, zh, placeName } = useI18n();
   const [fetchedSpots, setFetchedSpots] = useState<PhotoSpot[] | null>(null);
   const [spotGalleries, setSpotGalleries] = useState<SpotRefPhoto[][]>([]);
   const [loadingPhotos, setLoadingPhotos] = useState(false);
@@ -96,7 +96,7 @@ export default function PhotoGuide({ place, spots: propSpots, arrived = false, e
   useEffect(() => {
     if (!place?.name && !place?.placeId) return;
     let cancelled = false;
-    const cacheKey = `${placeKey}::${propSpotSig}`;
+    const cacheKey = `${placeKey}::${propSpotSig}::${lang}`;
 
     if (propSpots && propSpots.length > 0) {
       setFetchedSpots(null);
@@ -106,11 +106,11 @@ export default function PhotoGuide({ place, spots: propSpots, arrived = false, e
         setLoadingPhotos(false);
         return;
       }
-      const optimistic = buildOptimisticGalleries(place, propSpots.length);
+      const optimistic = buildOptimisticGalleries(place, propSpots.length, zh);
       setSpotGalleries(optimistic);
       setLoadingPhotos(optimistic.length === 0);
 
-      getPlaceSpotPhotos(place, propSpots)
+      getPlaceSpotPhotos(place, propSpots, lang)
         .then((res) => {
           if (cancelled) return;
           if (res.spotPhotos?.length) {
@@ -128,11 +128,11 @@ export default function PhotoGuide({ place, spots: propSpots, arrived = false, e
       };
     }
 
-    const optimistic = buildOptimisticGalleries(place, 2);
+    const optimistic = buildOptimisticGalleries(place, 2, zh);
     setSpotGalleries(optimistic);
     setLoadingPhotos(optimistic.length === 0);
 
-    getPhotoSpots(place)
+    getPhotoSpots(place, lang)
       .then((res) => {
         if (cancelled) return;
         if (res.photoSpots?.length) setFetchedSpots(res.photoSpots);
@@ -149,7 +149,7 @@ export default function PhotoGuide({ place, spots: propSpots, arrived = false, e
     return () => {
       cancelled = true;
     };
-  }, [placeKey, propSpotSig]);
+  }, [placeKey, propSpotSig, lang, zh]);
 
   if (!spots.length) return null;
 
@@ -184,7 +184,8 @@ export default function PhotoGuide({ place, spots: propSpots, arrived = false, e
     (t) => t === challengeTitle || t.includes(current.title) || (current.titleZh && t.includes(current.titleZh))
   );
 
-  const shotPlaceLabel = currentPhoto?.placeLabel || dispPlaceName;
+  const rawShotLabel = currentPhoto?.placeLabel || '';
+  const shotPlaceLabel = !zh && /[\u4e00-\u9fff]/.test(rawShotLabel) ? dispPlaceName : rawShotLabel || dispPlaceName;
 
   return (
     <section className="photo-guide" aria-label={zh ? '实地游客实拍与机位姿势参考' : 'On-site visitor photos and pose guide'}>

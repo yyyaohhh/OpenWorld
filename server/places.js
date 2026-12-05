@@ -779,11 +779,11 @@ function toProxyPhotoItem(ph, placeLabel = '') {
   };
 }
 
-async function fetchGooglePlacePhotosById(placeId, fallbackLabel = '') {
+async function fetchGooglePlacePhotosById(placeId, fallbackLabel = '', lang = 'en') {
   const key = process.env.PLACES_SERVER_KEY;
   if (!key || !placeId || placeId.includes(':') || placeId.length < 16) return [];
   try {
-    const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+    const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=${lang === 'zh' ? 'zh-CN' : 'en'}`, {
       headers: {
         'X-Goog-Api-Key': key,
         'X-Goog-FieldMask': 'id,displayName,location,photos',
@@ -802,7 +802,7 @@ async function fetchGooglePlacePhotosById(placeId, fallbackLabel = '') {
   }
 }
 
-async function fetchGooglePlacePhotosByQuery({ query, lat, lng, maxDistM = 8000, limit = 3 }) {
+async function fetchGooglePlacePhotosByQuery({ query, lat, lng, maxDistM = 8000, limit = 3, lang = 'en' }) {
   const key = process.env.PLACES_SERVER_KEY;
   const q = String(query || '').trim().slice(0, 160);
   if (!key || !q) return [];
@@ -811,6 +811,7 @@ async function fetchGooglePlacePhotosByQuery({ query, lat, lng, maxDistM = 8000,
     const body = {
       textQuery: q,
       maxResultCount: limit,
+      languageCode: lang === 'zh' ? 'zh-CN' : 'en',
     };
     if (hasCoord) {
       body.locationBias = {
@@ -940,11 +941,11 @@ function dedupePhotos(list) {
   return out;
 }
 
-export async function resolvePlaceSpotPhotos({ place = {}, spots = [] }) {
+export async function resolvePlaceSpotPhotos({ place = {}, spots = [], lang = 'en' }) {
   const isAirport = place.category === 'airport' || Boolean(place.iata) || String(place.placeId || '').startsWith('seed:airport-');
   const maxPlaceDistM = isAirport ? 18000 : 10000;
   const maxSubSpotDistM = isAirport ? 8000 : 4000;
-  const dispLabel = place.nameZh || place.name || '';
+  const dispLabel = lang === 'zh' ? place.nameZh || place.name || '' : place.name || '';
 
   let placePool = [];
   if (Array.isArray(place.placePhotos) && place.placePhotos.length > 0) {
@@ -956,7 +957,7 @@ export async function resolvePlaceSpotPhotos({ place = {}, spots = [] }) {
 
   if (placePool.length < 4 && hasPlaces()) {
     if (place.placeId && !String(place.placeId).includes(':')) {
-      const byId = await fetchGooglePlacePhotosById(place.placeId, dispLabel);
+      const byId = await fetchGooglePlacePhotosById(place.placeId, dispLabel, lang);
       placePool = dedupePhotos([...placePool, ...byId]);
     }
     if (placePool.length < 4) {
@@ -967,6 +968,7 @@ export async function resolvePlaceSpotPhotos({ place = {}, spots = [] }) {
         lng: place.lng,
         maxDistM: maxPlaceDistM,
         limit: 3,
+        lang,
       });
       placePool = dedupePhotos([...placePool, ...byEn]);
     }
@@ -978,6 +980,7 @@ export async function resolvePlaceSpotPhotos({ place = {}, spots = [] }) {
         lng: place.lng,
         maxDistM: maxPlaceDistM,
         limit: 3,
+        lang,
       });
       placePool = dedupePhotos([...placePool, ...byZh]);
     }
@@ -1015,6 +1018,7 @@ export async function resolvePlaceSpotPhotos({ place = {}, spots = [] }) {
         lng: place.lng,
         maxDistM: maxSubSpotDistM,
         limit: 2,
+        lang,
       });
     })
   );

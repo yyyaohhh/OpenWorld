@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookMarked, CheckCircle2, Compass, Crosshair, Globe2, Landmark, Loader2, MapPinned, Moon, Navigation, Plane, Radar, ScrollText, Search, Sparkles, Sun, Trash2, Trophy, TriangleAlert, X,
+  BookMarked, CheckCircle2, Compass, Cpu, Crosshair, Globe2, Landmark, Loader2, MapPinned, Moon, Navigation, Plane, Radar, ScrollText, Search, Sparkles, Sun, Trash2, Trophy, TriangleAlert, X,
 } from 'lucide-react';
 
-import type { Config, LatLng, Mode, Place, QuestBundle, Record_, Save, Task } from './types';
+import type { AiSettings, Config, DbStats, LatLng, Mode, Place, QuestBundle, Record_, Save, Task } from './types';
 import { COMPLETION_BONUS, PERSONAL_XP } from './constants';
 import * as api from './api';
 import {
-  addTask, allDone, doneCount, editTask, load, makeRecord, makeVisitedRecord, payOut, removeTask, requiredDone, requiredTasks, resetMode,
+  addTask, allDone, doneCount, editTask, hasAnyLocalProgress, hydrateStore, load, makeRecord, makeVisitedRecord, payOut, removeTask, requiredDone, requiredTasks, resetMode,
   resolvePlaceGeo, save as persist, setTask, type Store,
 } from './store';
 import { metres } from './lib/geo';
 import { thumbnail } from './lib/media';
 import { levelOf } from './lib/levels';
-import { LangSwitch, useI18n } from './i18n';
+import { LangSwitch, localizeQuestTitle, useI18n } from './i18n';
 import { PlaceQIcon } from './lib/mapIcons';
 import CountryFlag, { resolveCountryCode } from './components/CountryFlag';
 import MapView from './components/MapView';
@@ -24,6 +24,7 @@ import Splash from './components/Splash';
 import Stamp from './components/Stamp';
 import StampPress3D from './components/StampPress3D';
 import VisitedModal, { type VisitedUnlockOptions } from './components/VisitedModal';
+import AiSettingsModal from './components/AiSettingsModal';
 
 type Tab = 'world' | 'quests' | 'passport' | 'discover';
 type MapLayer = 'all' | 'unesco' | 'airport';
@@ -32,6 +33,7 @@ type Toast = { id: number; text: string; warn?: boolean };
 const MODE_KEY = 'terra-incognita/mode';
 const SPOT_KEY = 'terra-incognita/spot';
 const THEME_KEY = 'terra-incognita/theme';
+const DB_MIGRATED_KEY = 'terra-incognita/db-migrated';
 const RADIUS_OPTIONS = [100, 150, 250, 500];
 
 type Theme = 'dark' | 'light';
@@ -113,11 +115,15 @@ export default function App() {
   const [searchBusy, setSearchBusy] = useState(false);
   const [searchHits, setSearchHits] = useState<Place[] | null>(null);
   const [visitedOpen, setVisitedOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [dbStats, setDbStats] = useState<DbStats | null>(null);
+  const [dbSyncing, setDbSyncing] = useState(false);
 
   const [toasts, setToasts] = useState<Toast[]>([]);
   const lastFetch = useRef<{ ll: LatLng; lang: string } | null>(null);
   const lastScan = useRef<LatLng | null>(null);
   const pendingPhotos = useRef<Record<string, string[]>>({});
+  const dbSaveTimer = useRef<number | null>(null);
 
   const save: Save = store[mode ?? 'demo'];
   const effectiveRadiusM = save.unlockRadiusM || config?.unlockRadiusM || 150;
@@ -140,22 +146,132 @@ export default function App() {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3600);
   }, []);
 
+  const handleAiSaved = useCallback(
+    (next: AiSettings) => {
+      setConfig((prev) => (prev ? { ...prev, hasGemini: next.enabled, aiSettings: next } : prev));
+      note(zh ? `AI 引擎已切换为：${next.labelZh || next.label}` : `AI provider set to ${next.label}`);
+    },
+    [note, zh]
+  );
+
+  const commitStore = useCallback((next: Store, immediate = false) => {
+    persist(next);
+    if (dbSaveTimer.current) window.clearTimeout(dbSaveTimer.current);
+    const run = () => {
+      setDbSyncing(true);
+      api
+        .saveDbStore(next)
+        .then((res) => {
+          const hydrated = hydrateStore(res.store);
+          persist(hydrated);
+          setDbStats(res.stats);
+          const hadDataUrl = [...Object.values(next.real.records), ...Object.values(next.demo.records)].some((r) =>
+            r.photos?.some((p) => p.startsWith('data:'))
+          );
+          if (hadDataUrl) setStore(hydrated);
+        })
+        .catch(() => {})
+        .finally(() => setDbSyncing(false));
+    };
+    if (immediate) run();
+    else dbSaveTimer.current = window.setTimeout(run, 250);
+  }, []);
+
   const mutate = useCallback(
     (fn: (s: Save) => Save) => {
       setStore((prev) => {
         const m = (localStorage.getItem(MODE_KEY) as Mode) || 'demo';
         const next = { ...prev, [m]: fn(prev[m]) } as Store;
-        persist(next);
+        commitStore(next);
         return next;
       });
     },
-    []
+    [commitStore]
   );
 
-  /* ---------------- config ---------------- */
+  const handleExportBackup = useCallback(async () => {
+    try {
+      await api.downloadDbBackup();
+      note(zh ? '本地数据库备份已导出 (.json)' : 'Database backup exported (.json)');
+    } catch (e) {
+      note((e as Error).message || (zh ? '导出备份失败' : 'Could not export backup'), true);
+    }
+  }, [note, zh]);
+
+  const handleImportBackup = useCallback(
+    async (raw: unknown) => {
+      setDbSyncing(true);
+      try {
+        const res = await api.importDbBackup(raw, 'merge');
+        const hydrated = hydrateStore(res.store);
+        setStore(hydrated);
+        persist(hydrated);
+        setDbStats(res.stats);
+        localStorage.setItem(DB_MIGRATED_KEY, '1');
+        note(
+          zh
+            ? `备份恢复成功 · 当前共收录 ${res.stats.recordsCount} 枚印章`
+            : `Backup restored · ${res.stats.recordsCount} stamps in SQLite`
+        );
+      } catch (e) {
+        note((e as Error).message || (zh ? '备份文件格式无效' : 'Invalid backup file'), true);
+      } finally {
+        setDbSyncing(false);
+      }
+    },
+    [note, zh]
+  );
+
+  /* ---------------- config & SQLite bootstrap ---------------- */
   useEffect(() => {
-    api.getConfig().then(setConfig).catch(() => note(zh ? '无法连接至服务器' : 'Could not reach the server', true));
+    api
+      .getConfig()
+      .then((cfg) => {
+        setConfig(cfg);
+        if (cfg.dbStats) setDbStats((prev) => prev || cfg.dbStats!);
+      })
+      .catch(() => note(zh ? '无法连接至服务器' : 'Could not reach the server', true));
   }, [note]);
+
+  useEffect(() => {
+    const local = load();
+    const alreadyMigrated = localStorage.getItem(DB_MIGRATED_KEY) === '1';
+    if (!alreadyMigrated && hasAnyLocalProgress(local)) {
+      setDbSyncing(true);
+      void api
+        .syncDbStore(local)
+        .then((res) => {
+          const hydrated = hydrateStore(res.store);
+          setStore(hydrated);
+          persist(hydrated);
+          setDbStats(res.stats);
+          localStorage.setItem(DB_MIGRATED_KEY, '1');
+        })
+        .catch(() => {})
+        .finally(() => setDbSyncing(false));
+      return;
+    }
+
+    void api
+      .getDbStore()
+      .then((res) => {
+        setDbStats(res.stats);
+        localStorage.setItem(DB_MIGRATED_KEY, '1');
+        if (res.hasData) {
+          const hydrated = hydrateStore(res.store);
+          setStore(hydrated);
+          persist(hydrated);
+        } else if (hasAnyLocalProgress(local)) {
+          void api.syncDbStore(local).then((seeded) => {
+            const hydrated = hydrateStore(seeded.store);
+            setStore(hydrated);
+            persist(hydrated);
+            setDbStats(seeded.stats);
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   /* ---------------- position ---------------- */
   useEffect(() => {
@@ -607,27 +723,37 @@ export default function App() {
 
   if (splash && (!mode || !centre)) {
     return (
-      <Splash
-        demoLocations={config.demoLocations}
-        worldDemoLocations={config.worldDemoLocations}
-        unescoLocations={config.unescoLocations}
-        airportLocations={config.airportLocations}
-        gpsState={gpsState}
-        onUseGps={chooseGps}
-        onUseDemo={chooseDemo}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        onResetDemo={
-          Object.keys(store.demo.records).length || store.demo.xp
-            ? () => {
-                const next = resetMode(store, 'demo');
-                setStore(next);
-                persist(next);
-                note(zh ? '模拟存档已重置' : 'Demo progress reset');
-              }
-            : undefined
-        }
-      />
+      <>
+        <Splash
+          demoLocations={config.demoLocations}
+          worldDemoLocations={config.worldDemoLocations}
+          unescoLocations={config.unescoLocations}
+          airportLocations={config.airportLocations}
+          gpsState={gpsState}
+          onUseGps={chooseGps}
+          onUseDemo={chooseDemo}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onOpenAiSettings={() => setAiOpen(true)}
+          onResetDemo={
+            Object.keys(store.demo.records).length || store.demo.xp
+              ? () => {
+                  const next = resetMode(store, 'demo');
+                  setStore(next);
+                  commitStore(next, true);
+                  note(zh ? '模拟存档已重置' : 'Demo progress reset');
+                }
+              : undefined
+          }
+        />
+        {aiOpen && (
+          <AiSettingsModal
+            initial={config.aiSettings}
+            onSaved={handleAiSaved}
+            onClose={() => setAiOpen(false)}
+          />
+        )}
+      </>
     );
   }
 
@@ -676,6 +802,18 @@ export default function App() {
                 title={zh ? '搜索全球任意城市或地标' : 'Search any city or landmark'}
               >
                 <Search size={17} />
+              </button>
+              <button
+                className={`tool ai-tool ${config.hasGemini ? 'ai-on' : ''}`}
+                onClick={() => setAiOpen(true)}
+                aria-label={zh ? '自定义 AI API Key 与本地大模型设置' : 'AI Provider & Local LLM Settings'}
+                title={
+                  zh
+                    ? `AI 模型设置（当前：${config.aiSettings?.labelZh || config.aiSettings?.label || '纯离线图鉴'}）`
+                    : `AI Provider & Local LLM (${config.aiSettings?.label || 'Offline Atlas'})`
+                }
+              >
+                <Cpu size={16} />
               </button>
               <LangSwitch />
               <button
@@ -860,7 +998,18 @@ export default function App() {
               <div className="pane-head">
                 <div className="pane-head-top">
                   <h1>{zh ? '探索任务日志' : 'Field Quests'}</h1>
-                  <LangSwitch />
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <button
+                      type="button"
+                      className={`tool ai-tool ${config.hasGemini ? 'ai-on' : ''}`}
+                      onClick={() => setAiOpen(true)}
+                      aria-label={zh ? 'AI 模型设置' : 'AI Provider Settings'}
+                      title={zh ? '自定义 AI 接口与本地大模型' : 'AI Provider & Local LLM'}
+                    >
+                      <Cpu size={15} />
+                    </button>
+                    <LangSwitch />
+                  </div>
                 </div>
                 <p className="muted" style={{ margin: '4px 0 0' }}>
                   {zh ? '跟进进行中的实地任务，或重温已盖章解锁的探索坐标。' : 'Track active field quests and revisit unlocked coordinates.'}
@@ -978,7 +1127,7 @@ export default function App() {
                         <span className="rec-body">
                           <h4>{placeName(r)}</h4>
                           <span className="rec-hook">
-                            {r.questTitle} · {[dispCity, dispCountry].filter((v, i, a) => v && a.indexOf(v) === i).join(zh ? ' · ' : ', ')}
+                            {localizeQuestTitle(r.questTitle, zh)} · {[dispCity, dispCountry].filter((v, i, a) => v && a.indexOf(v) === i).join(zh ? ' · ' : ', ')}
                           </span>
                           <span className="rec-foot">
                             <span><CheckCircle2 size={10} style={{ verticalAlign: -1 }} /> {r.tasksDone}/{r.tasksTotal}</span>
@@ -1005,6 +1154,10 @@ export default function App() {
             suggestions={mapPlaces.filter((p) => !save.records[p.placeId]).slice(0, 6)}
             unescoCatalog={config.unescoLocations}
             airportCatalog={config.airportLocations}
+            dbStats={dbStats || config.dbStats}
+            dbSyncing={dbSyncing}
+            onExportBackup={handleExportBackup}
+            onImportBackup={handleImportBackup}
             onChangeRecord={(next) => mutate((s) => ({ ...s, records: { ...s.records, [next.placeId]: next } }))}
             onStart={(p) => { mergePlaces([p]); void openPlace(p); }}
             onGoToMapLayer={(layer) => selectMapLayer(layer, true)}
@@ -1047,12 +1200,12 @@ export default function App() {
               if (!selected) return;
               void thumbnail(dataUrl).then((small) => {
                 const id = selected.placeId;
-                pendingPhotos.current[id] = [...(pendingPhotos.current[id] || []), small].slice(-3);
+                pendingPhotos.current[id] = [...(pendingPhotos.current[id] || []), small].slice(-12);
                 mutate((s) => {
                   const rec = s.records[id];
                   if (!rec) return s;
                   delete pendingPhotos.current[id];
-                  return { ...s, records: { ...s.records, [id]: { ...rec, photos: [...rec.photos, small].slice(-3) } } };
+                  return { ...s, records: { ...s.records, [id]: { ...rec, photos: [...rec.photos, small].slice(-12) } } };
                 });
               });
             }}
@@ -1079,6 +1232,14 @@ export default function App() {
             refLng={viewport?.centre.lng ?? centre?.lng}
             onUnlockPlaces={unlockVisitedPlaces}
             onClose={() => setVisitedOpen(false)}
+          />
+        )}
+
+        {aiOpen && (
+          <AiSettingsModal
+            initial={config.aiSettings}
+            onSaved={handleAiSaved}
+            onClose={() => setAiOpen(false)}
           />
         )}
 
@@ -1121,6 +1282,7 @@ export default function App() {
             onUseDemo={chooseDemo}
             theme={theme}
             onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            onOpenAiSettings={() => setAiOpen(true)}
             canDismiss={Boolean(centre)}
             onDismiss={() => setSplash(false)}
             onResetDemo={
@@ -1128,7 +1290,7 @@ export default function App() {
                 ? () => {
                     const next = resetMode(store, 'demo');
                     setStore(next);
-                    persist(next);
+                    commitStore(next, true);
                     setSelected(null);
                     setBundle(null);
                     note(zh ? '模拟存档已重置' : 'Demo progress reset');

@@ -1,6 +1,7 @@
 node_modules
 dist
 server/models/
+.data/
 .DS_Store
 *.log
 

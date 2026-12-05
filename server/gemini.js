@@ -10,7 +10,9 @@
  *   + journal()        - Gemini audio understanding of a spoken note (audio in)
  */
 
+import { callOpenAiCompatible, getActiveAiConfig, parseJsonFromText } from './aiConfig.js';
 import { buildDefaultPhotoSpots } from './seed/photoSpots.js';
+import { searchWebForPlace } from './webSearch.js';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 
@@ -47,7 +49,8 @@ const COOLDOWN_MS = 5 * 60 * 1000;
 /** Thinking is off by default: it costs ~15 s a call and these are short tasks. */
 const NO_THINKING = { thinkingConfig: { thinkingBudget: 0 } };
 
-export const hasGemini = () => Boolean(process.env.GEMINI_API_KEY);
+export const hasAi = () => getActiveAiConfig().enabled;
+export const hasGemini = hasAi;
 
 class GeminiError extends Error {
   constructor(message, status) {
@@ -61,10 +64,14 @@ class GeminiError extends Error {
  * (503) model hands over to the next one instead of failing the request.
  */
 async function call(kind, body) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new GeminiError('GEMINI_API_KEY is not configured on the server', 503);
+  const cfg = getActiveAiConfig();
+  const key = cfg.geminiKey || process.env.GEMINI_API_KEY;
+  if (!key) throw new GeminiError('AI API key is not configured on the server', 503);
 
-  const all = modelsFor(kind);
+  const baseOrder = modelsFor(kind);
+  const all = cfg.source === 'user' && cfg.model && (kind === 'text' || kind === 'vision')
+    ? [cfg.model, ...baseOrder.filter((m) => m !== cfg.model)]
+    : baseOrder;
   const now = Date.now();
   const warm = all.filter((m) => (cooldown.get(m) ?? 0) < now);
   const order = warm.length ? warm : all; // everything cooling: try anyway rather than give up
@@ -154,14 +161,29 @@ Hard safety rules for every task you write:
   holding a boarding pass.`;
 
 /* ------------------------------------------------------------------ *
- * A. Location story, grounded in Google Search
+ * A. Location story, grounded in Live Web Search across ALL providers
  * ------------------------------------------------------------------ */
-export async function storyFor(place, lang = 'en') {
+export async function storyFor(place, lang = 'en', wiki = null) {
+  const cfg = getActiveAiConfig();
   const dispName = lang === 'zh' ? place.nameZh || place.name : place.name;
   const langRule =
     lang === 'zh'
       ? '\n\nLANGUAGE: Write all three paragraphs in natural, evocative Simplified Chinese (简体中文). Keep historical dates, names, and physical architectural details accurate.'
-      : '';
+      : '\n\nLANGUAGE: Write strictly in English.';
+
+  // Run multi-source live web search in real time for ALL AI providers & local LLMs
+  const webSearch = await searchWebForPlace(place, lang).catch(() => ({
+    contextText: '',
+    sources: [],
+    grounded: false,
+  }));
+
+  const mergedWebSources = [...(webSearch.sources || [])];
+  if (wiki?.source && !mergedWebSources.some((s) => s.uri === wiki.source.uri)) {
+    mergedWebSources.push(wiki.source);
+  }
+  const combinedReference = [webSearch.contextText, wiki?.extract].filter(Boolean).join('\n\n');
+
   const prompt = `You are the Cartographer, the narrator of an exploration game set in the real world.
 
 Write the field notes for this real place:
@@ -183,8 +205,35 @@ carries that history - a stone, a sign, a tree, a change in the brickwork, a nam
 Be accurate. If you are unsure of a fact, leave it out rather than guessing.
 Do not invent dates, names, quotes or events. Never say you searched.${langRule}`;
 
-  // Search grounding needs its own quota, which not every key has. Try it; if it is
-  // refused, write the notes without it and say so rather than failing the quest.
+  if (cfg.provider === 'openai' || cfg.provider === 'local') {
+    const searchBlock = combinedReference
+      ? `\n\nLIVE WEB SEARCH RESULTS (ground your historical field notes strictly in these verified sources; do not invent dates or events):\n${combinedReference}`
+      : '\n\nWrite only facts you are confident are true, and leave out anything uncertain.';
+    const { content, model, nativeSources = [] } = await callOpenAiCompatible({
+      messages: [
+        {
+          role: 'user',
+          content: prompt.replace('Use Google Search to check the facts. Then write', 'Write') + searchBlock,
+        },
+      ],
+      enableWebSearch: true,
+      temperature: 0.65,
+      maxTokens: 1100,
+    });
+    const seen = new Set();
+    const finalSources = [...nativeSources, ...mergedWebSources]
+      .filter((s) => s?.uri && !seen.has(s.uri) && seen.add(s.uri))
+      .slice(0, 5);
+    return {
+      story: content,
+      sources: finalSources,
+      model,
+      grounded: finalSources.length > 0,
+    };
+  }
+
+  // Gemini provider (via Google Gemini preset in Custom API or GEMINI_API_KEY in .env):
+  // Try native Google Search grounding first, enriched with live web search citations.
   try {
     const { json, model } = await call('text', {
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -192,19 +241,29 @@ Do not invent dates, names, quotes or events. Never say you searched.${langRule}
       generationConfig: { temperature: 0.7, maxOutputTokens: 1200, ...NO_THINKING },
     });
     const story = textOf(json);
-    const sources = sourcesOf(json);
-    // Only claim grounding when there are citations a player can actually open.
+    const seen = new Set();
+    const sources = [...sourcesOf(json), ...mergedWebSources]
+      .filter((s) => s?.uri && !seen.has(s.uri) && seen.add(s.uri))
+      .slice(0, 5);
     if (story) return { story, sources, model, grounded: sources.length > 0 };
     throw new GeminiError('Grounded call returned no text', 502);
   } catch (e) {
-    console.warn('[terra] grounding unavailable, writing ungrounded notes:', e.message);
+    console.warn('[terra] native Gemini grounding unavailable, using live web search context:', e.message);
   }
 
+  const fallbackPrompt = combinedReference
+    ? `${prompt.replace('Use Google Search to check the facts. Then write', 'Write')}\n\nLIVE WEB SEARCH RESULTS:\n${combinedReference}`
+    : `${prompt}\n\nWrite only what you are confident is true, and leave out anything you are unsure of.`;
   const { json, model } = await call('text', {
-    contents: [{ role: 'user', parts: [{ text: `${prompt}\n\nYou have no search tool. Write only what you are confident is true, and leave out anything you are unsure of.` }] }],
+    contents: [{ role: 'user', parts: [{ text: fallbackPrompt }] }],
     generationConfig: { temperature: 0.7, maxOutputTokens: 1200, ...NO_THINKING },
   });
-  return { story: textOf(json), sources: [], model, grounded: false };
+  return {
+    story: textOf(json),
+    sources: mergedWebSources.slice(0, 5),
+    model,
+    grounded: mergedWebSources.length > 0,
+  };
 }
 
 /* ------------------------------------------------------------------ *
@@ -319,6 +378,51 @@ Write one quest.
   * lens (e.g. "0.5x Ultra-Wide", "2x Telephoto") and bestLight (e.g. "16:30–18:00 Golden Hour").
 ${langRule}
 ${SAFETY}`;
+
+  const cfg = getActiveAiConfig();
+  if (cfg.provider === 'openai' || cfg.provider === 'local') {
+    const schemaNote = `\n\nRespond ONLY with a single valid JSON object (no markdown fences) matching this exact shape:
+{
+  "title": "string",
+  "intro": "string",
+  "difficulty": "easy" | "standard" | "expedition",
+  "minutes": 30,
+  "tasks": [
+    {
+      "title": "string",
+      "description": "string",
+      "type": "gps" | "history" | "photo" | "quiz" | "soundscape" | "observe",
+      "criteria": "string",
+      "required": true,
+      "question": "string (required when type is quiz)",
+      "options": ["opt1", "opt2", "opt3", "opt4"],
+      "answerIndex": 0
+    }
+  ],
+  "photoSpots": [
+    {
+      "title": "string",
+      "titleZh": "string",
+      "lens": "1x Standard",
+      "bestLight": "Golden Hour",
+      "framing": "low-angle" | "symmetry" | "over-shoulder" | "silhouette" | "reflection" | "candid-walk",
+      "spot": "string",
+      "spotZh": "string",
+      "angle": "string",
+      "angleZh": "string",
+      "pose": "string",
+      "poseZh": "string"
+    }
+  ]
+}`;
+    const { content, model } = await callOpenAiCompatible({
+      messages: [{ role: 'user', content: prompt + schemaNote }],
+      jsonMode: true,
+      temperature: 0.75,
+      maxTokens: 2600,
+    });
+    return { quest: validateQuest(parseJsonFromText(content), place, lang), model };
+  }
 
   const { json, model } = await call('text', {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -484,6 +588,32 @@ Judge the attached photo.
 
 Fail it if the image is a screenshot, a photo of a screen, a picture of a different place,
 or clearly taken from the internet rather than by someone standing there.${langLine}`;
+
+  const cfg = getActiveAiConfig();
+  if (cfg.provider === 'openai' || cfg.provider === 'local') {
+    const { content, model } = await callOpenAiCompatible({
+      useVision: true,
+      jsonMode: true,
+      temperature: 0.2,
+      maxTokens: 500,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'text',
+              text: `${prompt}\n\nRespond ONLY with valid JSON: {"pass": boolean, "confidence": number, "saw": "string", "feedback": "string"}`,
+            },
+            {
+              type: 'image_url',
+              image_url: { url: `data:${mimeType};base64,${data}` },
+            },
+          ],
+        },
+      ],
+    });
+    return { ...clampVerdict(parseJsonFromText(content)), model, method: 'gemini-vision' };
+  }
 
   const { json, model } = await call('vision', {
     contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType, data } }] }],
@@ -684,14 +814,36 @@ For each pick:
   or the gap in their map.
 - minutes: realistic time on the ground.${langLine}`;
 
-  const { json, model } = await call('text', {
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.8, responseMimeType: 'application/json', responseSchema: REC_SCHEMA, maxOutputTokens: 2000, ...NO_THINKING },
-  });
+  const cfg = getActiveAiConfig();
+  let parsedPicks = [];
+  let usedModel = '';
+
+  if (cfg.provider === 'openai' || cfg.provider === 'local') {
+    const { content, model } = await callOpenAiCompatible({
+      jsonMode: true,
+      temperature: 0.75,
+      maxTokens: 1600,
+      messages: [
+        {
+          role: 'user',
+          content: `${prompt}\n\nRespond ONLY with valid JSON: {"picks": [{"placeId": "string", "bucket": "near-you"|"hidden-gem"|"historical"|"nature"|"collection"|"somewhere-new", "hook": "string", "reason": "string", "minutes": 30}]}`,
+        },
+      ],
+    });
+    parsedPicks = parseJsonFromText(content)?.picks || [];
+    usedModel = model;
+  } else {
+    const { json, model } = await call('text', {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.8, responseMimeType: 'application/json', responseSchema: REC_SCHEMA, maxOutputTokens: 2000, ...NO_THINKING },
+    });
+    parsedPicks = jsonOf(json)?.picks || [];
+    usedModel = model;
+  }
 
   const byId = new Map(candidates.map((c) => [c.placeId, c]));
   const picks = [];
-  for (const p of jsonOf(json)?.picks || []) {
+  for (const p of parsedPicks) {
     const place = byId.get(p?.placeId);
     if (!place || picks.some((x) => x.placeId === place.placeId)) continue;
     picks.push({
@@ -703,7 +855,7 @@ For each pick:
     });
     if (picks.length >= 6) break;
   }
-  return { picks, model };
+  return { picks, model: usedModel };
 }
 
 /* ------------------------------------------------------------------ *

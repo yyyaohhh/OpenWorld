@@ -314,7 +314,7 @@ export default function TaskItem({
               <button className="btn btn-gold btn-sm" disabled={busy} onClick={() => fileRef.current?.click()}>
                 {busy ? (
                   <>
-                    <Loader2 size={14} className="spin" /> {zh ? 'Gemini 正在鉴图核验…' : 'Gemini is looking…'}
+                    <Loader2 size={14} className="spin" /> {zh ? 'AI 正在鉴图核验…' : 'AI is looking…'}
                   </>
                 ) : (
                   <>
@@ -330,7 +330,7 @@ export default function TaskItem({
             <button className={`btn btn-sm ${recording ? '' : 'btn-gold'}`} disabled={busy} onClick={toggleRecord}>
               {busy ? (
                 <>
-                  <Loader2 size={14} className="spin" /> {zh ? 'Gemini 正在聆听声景…' : 'Gemini is listening…'}
+                  <Loader2 size={14} className="spin" /> {zh ? 'AI 正在聆听声景…' : 'AI is listening…'}
                 </>
               ) : recording ? (
                 <>
@@ -371,7 +371,7 @@ export default function TaskItem({
               <div className="tiny">{verdict.feedback}</div>
               {verdict.saw && (
                 <div className="saw">
-                  {zh ? `Gemini 识别画面：${verdict.saw}` : `Gemini saw: ${verdict.saw}`}
+                  {zh ? `AI 识别画面：${verdict.saw}` : `AI saw: ${verdict.saw}`}
                 </div>
               )}
               {(inconclusive || verdict.confidence < 0.6) && (

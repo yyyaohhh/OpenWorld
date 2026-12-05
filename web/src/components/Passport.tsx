@@ -1,16 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Award,
   BookMarked,
   Building2,
+  CheckCircle2,
+  Database,
+  Download,
   Globe2,
   Landmark,
+  Loader2,
   MapPinned,
   Plane,
   Sparkles,
+  Upload,
 } from 'lucide-react';
-import type { Place, Record_, Save } from '../types';
+import type { DbStats, Place, Record_, Save } from '../types';
 import { achievements, collectionStats, resolvePlaceGeo } from '../store';
 import { levelOf } from '../lib/levels';
 import { LangSwitch, useI18n } from '../i18n';
@@ -24,6 +29,10 @@ type Props = {
   suggestions: Place[];
   unescoCatalog?: Place[];
   airportCatalog?: Place[];
+  dbStats?: DbStats | null;
+  dbSyncing?: boolean;
+  onExportBackup?: () => void;
+  onImportBackup?: (backup: unknown) => void;
   onChangeRecord: (next: Record_) => void;
   onStart: (place: Place) => void;
   onGoToMapLayer: (layer: 'all' | 'unesco' | 'airport') => void;
@@ -49,11 +58,21 @@ const GROUP_LABELS_ZH: Record<GroupBy, string> = {
   date: '按日期',
 };
 
+function formatBytes(bytes = 0): string {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 export default function Passport({
   save,
   suggestions,
   unescoCatalog = [],
   airportCatalog = [],
+  dbStats,
+  dbSyncing = false,
+  onExportBackup,
+  onImportBackup,
   onChangeRecord,
   onStart,
   onGoToMapLayer,
@@ -65,6 +84,7 @@ export default function Passport({
   const [open, setOpen] = useState<string | null>(null);
   const [groupBy, setGroupBy] = useState<GroupBy>('country');
   const [collection, setCollection] = useState<CollectionView>('all');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const records = useMemo(() => Object.values(save.records).sort((a, b) => b.unlockedAt - a.unlockedAt), [save.records]);
   const stats = useMemo(() => collectionStats(save), [save]);
@@ -164,6 +184,75 @@ export default function Passport({
             </span>
             <ArrowUpRight size={15} className="pvb-arrow" />
           </button>
+        )}
+
+        {dbStats && (
+          <div className="db-vault-card">
+            <div className="db-vault-main">
+              <span className="db-vault-icon">
+                <Database size={16} />
+              </span>
+              <div className="db-vault-copy">
+                <div className="db-vault-title-row">
+                  <b>{zh ? '本地 SQLite 数据库存储' : 'Local SQLite Database Vault'}</b>
+                  <span className="db-vault-pill">
+                    {dbSyncing ? <Loader2 size={11} className="spin" /> : <CheckCircle2 size={11} />}
+                    <span>
+                      {dbSyncing
+                        ? zh
+                          ? '正在写入…'
+                          : 'Saving…'
+                        : `SQLite ${dbStats.sqliteVersion} · ${formatBytes(dbStats.sizeBytes)}`}
+                    </span>
+                  </span>
+                </div>
+                <p className="db-vault-sub">
+                  {zh
+                    ? `探索足迹、印章、打卡原图 (${dbStats.photosCount}) 与任务缓存 (${dbStats.cacheCount}) 已自动持久化于 ${dbStats.dbPath}，换浏览器或清缓存不丢档。`
+                    : `Stamps, full-res photos (${dbStats.photosCount}) & quest cache (${dbStats.cacheCount}) persist locally in ${dbStats.dbPath} across browsers.`}
+                </p>
+              </div>
+            </div>
+            {(onExportBackup || onImportBackup) && (
+              <div className="db-vault-actions">
+                {onExportBackup && (
+                  <button type="button" className="btn btn-sm btn-ghost" onClick={onExportBackup}>
+                    <Download size={13} />
+                    <span>{zh ? '导出备份' : 'Export Backup'}</span>
+                  </button>
+                )}
+                {onImportBackup && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <Upload size={13} />
+                      <span>{zh ? '导入恢复' : 'Import Backup'}</span>
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".json,application/json"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        void file
+                          .text()
+                          .then((txt) => onImportBackup(JSON.parse(txt)))
+                          .catch(() =>
+                            onNote(zh ? '无法读取该备份 JSON 文件' : 'Could not parse backup JSON file', true)
+                          );
+                      }}
+                    />
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         )}
 
         {/* World Collection Atlas */}
