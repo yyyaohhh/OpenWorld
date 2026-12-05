@@ -267,7 +267,7 @@ export default function App() {
     return (
       <div className="app">
         <div className="loader" style={{ margin: 'auto' }}>
-          <Compass size={26} color="#d9b35c" />
+          <Compass size={26} color="var(--gold)" />
           <div className="dots"><i /><i /><i /></div>
         </div>
       </div>
@@ -395,14 +395,15 @@ export default function App() {
                 return (
                   <button key={id} className="rec" onClick={() => void openPlace(place)}>
                     <span className="rec-thumb"><Sparkles size={17} /></span>
-                    <span style={{ flex: 1, minWidth: 0 }}>
+                    <span className="rec-body">
                       <h4>{b.quest.title}</h4>
                       <span className="rec-hook">{place.name}</span>
-                      <span className="bar" style={{ marginTop: 7 }}>
+                      <span className="bar" style={{ marginTop: 6 }}>
                         <i style={{ width: `${(req.filter((t) => t.done).length / Math.max(1, req.length)) * 100}%` }} />
                       </span>
                       <span className="rec-foot">
                         <span>{req.filter((t) => t.done).length}/{req.length} required</span>
+                        <span>·</span>
                         <span>{doneCount(b.quest)}/{b.quest.tasks.length} in all</span>
                       </span>
                     </span>
@@ -425,13 +426,13 @@ export default function App() {
                       <span className="rec-thumb" style={{ background: 'transparent' }}>
                         <Stamp placeId={r.placeId} category={r.category} name={r.name} size={62} date={r.unlockedAt} />
                       </span>
-                      <span style={{ flex: 1, minWidth: 0 }}>
+                      <span className="rec-body">
                         <h4>{r.name}</h4>
                         <span className="rec-hook">{r.questTitle}</span>
                         <span className="rec-foot">
-                          <span><CheckCircle2 size={9} style={{ verticalAlign: -1 }} /> {r.tasksDone}/{r.tasksTotal}</span>
-                          <span style={{ color: '#d9b35c' }}>{r.xp} XP</span>
-                          {r.mastered && <span><Trophy size={9} style={{ verticalAlign: -1 }} /> mastered</span>}
+                          <span><CheckCircle2 size={10} style={{ verticalAlign: -1 }} /> {r.tasksDone}/{r.tasksTotal}</span>
+                          <span style={{ color: 'var(--gold)', fontWeight: 600 }}>{r.xp} XP</span>
+                          {r.mastered && <span><Trophy size={10} style={{ verticalAlign: -1 }} /> mastered</span>}
                         </span>
                       </span>
                     </button>
@@ -521,7 +522,7 @@ export default function App() {
         <div className="toast-rail">
           {toasts.map((t) => (
             <div key={t.id} className={`toast ${t.warn ? 'warn' : ''}`}>
-              {t.warn ? <TriangleAlert size={14} color="#d2735f" /> : <Sparkles size={14} color="#d9b35c" />}
+              {t.warn ? <TriangleAlert size={14} color="var(--rose)" /> : <Sparkles size={14} color="var(--gold)" />}
               {t.text}
             </div>
           ))}

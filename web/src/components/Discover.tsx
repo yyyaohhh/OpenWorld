@@ -90,7 +90,7 @@ export default function Discover({ at, save, onStart, onInterests, onMinutes, on
 
         {busy && !picks && (
           <div className="loader">
-            <Sparkles size={20} color="#d9b35c" />
+            <Sparkles size={20} color="var(--gold)" />
             <div className="dots"><i /><i /><i /></div>
             <div className="tiny faint">Reading what is around you…</div>
           </div>
@@ -114,14 +114,14 @@ export default function Discover({ at, save, onStart, onInterests, onMinutes, on
                     ? <img src={`/api/places/photo?name=${encodeURIComponent(p.photo)}&w=200`} alt="" loading="lazy" />
                     : (() => { const I = CATEGORY_ICON[p.category || ''] || MapPin; return <I size={20} />; })()}
                 </span>
-                <span style={{ minWidth: 0, flex: 1 }}>
+                <span className="rec-body">
                   <h4>{p.name}</h4>
                   <span className="rec-hook">{p.hook}</span>
                   {p.reason && <span className="rec-why">{p.reason}</span>}
                   <span className="rec-foot">
                     <span>{prettyDistance(p.distance)}</span>
                     <span><Clock size={9} style={{ verticalAlign: -1 }} /> {p.minutes} min</span>
-                    <span style={{ color: '#d9b35c' }}><Zap size={9} style={{ verticalAlign: -1 }} /> ~{90 + p.minutes} XP</span>
+                    <span style={{ color: 'var(--gold)' }}><Zap size={9} style={{ verticalAlign: -1 }} /> ~{90 + p.minutes} XP</span>
                   </span>
                 </span>
               </button>

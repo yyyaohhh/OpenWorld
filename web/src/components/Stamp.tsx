@@ -32,18 +32,18 @@ export default function Stamp({ placeId, category = 'landmark', name, size = 104
       <g transform={`scale(${68 / size})`} style={{ transformOrigin: '0 0' }} />
       <circle cx="34" cy="34" r="32" fill={s.wash} />
       {teeth.map((t, i) => (
-        <circle key={i} cx={(t.cx / size) * 68} cy={(t.cy / size) * 68} r="1.3" fill="#0a1018" />
+        <circle key={i} cx={(t.cx / size) * 68} cy={(t.cy / size) * 68} r="1.3" fill="var(--ink-900)" />
       ))}
       <circle cx="34" cy="34" r="29" fill="none" stroke={s.ink} strokeWidth="1.1" opacity="0.85" />
       <circle cx="34" cy="34" r="26.5" fill="none" stroke={s.ink} strokeWidth="0.5" opacity="0.5" />
       <g stroke={s.accent} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.92" transform="translate(0,2)">
         {motif}
       </g>
-      <text x="34" y="54.5" textAnchor="middle" fill={s.accent} fontSize="8.5" fontFamily="'JetBrains Mono', monospace" letterSpacing="1.4" opacity="0.95">
+      <text x="34" y="54.5" textAnchor="middle" fill={s.accent} fontSize="8.5" fontWeight="700" fontFamily="'Plus Jakarta Sans', system-ui, sans-serif" letterSpacing="1.4" opacity="0.95">
         {initials}
       </text>
       {year && (
-        <text x="34" y="62" textAnchor="middle" fill={s.ink} fontSize="5.5" fontFamily="'JetBrains Mono', monospace" letterSpacing="1" opacity="0.8">
+        <text x="34" y="62" textAnchor="middle" fill={s.ink} fontSize="5.5" fontWeight="600" fontFamily="'Plus Jakarta Sans', system-ui, sans-serif" letterSpacing="0.8" opacity="0.8">
           {year}
         </text>
       )}

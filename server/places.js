@@ -22,7 +22,6 @@ const INCLUDED = [
   'historical_landmark',
   'museum',
   'park',
-  'place_of_worship',
   'art_gallery',
   'monument',
   'hiking_area',

@@ -42,9 +42,9 @@ export default function Passport({ save, suggestions, onChangeRecord, onStart, o
     <div className="pane">
       <div className="pane-inner">
         <div className="passport-cover">
-          <BookMarked size={20} color="#d9b35c" />
+          <BookMarked size={20} color="#f0d089" />
           <h2>EXPLORER'S PASSPORT</h2>
-          <div className="eyebrow" style={{ color: '#8aa08f' }}>{lv.title} · Level {lv.level}</div>
+          <div className="eyebrow" style={{ color: '#9eb7a3' }}>{lv.title} · Level {lv.level}</div>
           <div className="pc-stats">
             <div><b>{records.length}</b><span>Places</span></div>
             <div><b>{districts.size}</b><span>Districts</span></div>
@@ -102,7 +102,7 @@ export default function Passport({ save, suggestions, onChangeRecord, onStart, o
         {got.map((a) => (
           <div key={a.id} className="task" style={{ opacity: a.got ? 1 : 0.6 }}>
             <div className="task-row">
-              <span className="tick" style={a.got ? { background: '#d9b35c', borderColor: '#d9b35c', color: '#1a1405' } : undefined}>
+              <span className="tick" style={a.got ? { background: 'var(--gold)', borderColor: 'var(--gold)', color: 'var(--ink-900)' } : undefined}>
                 <Award size={12} strokeWidth={2.6} />
               </span>
               <span className="task-main">

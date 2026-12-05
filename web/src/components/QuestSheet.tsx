@@ -64,7 +64,7 @@ export default function QuestSheet(p: Props) {
 
           {p.loading && (
             <div className="loader">
-              <Sparkles size={22} color="#d9b35c" />
+              <Sparkles size={22} color="var(--gold)" />
               <div className="dots"><i /><i /><i /></div>
               <div className="tiny faint">Gemini is reading up on {place.name} and writing your quest…</div>
             </div>
@@ -72,7 +72,7 @@ export default function QuestSheet(p: Props) {
 
           {p.error && !bundle && (
             <div className="verdict fail" style={{ marginTop: 14 }}>
-              <div className="verdict-head"><AlertTriangle size={15} color="#d2735f" /> Could not build a quest here</div>
+              <div className="verdict-head"><AlertTriangle size={15} color="var(--rose)" /> Could not build a quest here</div>
               <div className="tiny">{p.error}</div>
               <button className="btn btn-ghost btn-sm" style={{ marginTop: 10 }} onClick={p.onRegenerate}>
                 <RefreshCw size={13} /> Try again
@@ -195,7 +195,7 @@ export default function QuestSheet(p: Props) {
               <div style={{ marginTop: 20 }}>
                 {p.unlocked ? (
                   <div className="verdict pass">
-                    <div className="verdict-head"><Trophy size={15} color="#d9b35c" /> {allDone(bundle.quest) ? 'Mastered' : 'Unlocked'}</div>
+                    <div className="verdict-head"><Trophy size={15} color="var(--gold)" /> {allDone(bundle.quest) ? 'Mastered' : 'Unlocked'}</div>
                     <div className="tiny">
                       {doneCount(bundle.quest)} of {bundle.quest.tasks.length} tasks done. The stamp is in your passport.
                       {!allDone(bundle.quest) && ' Finish the side challenges to master this place.'}

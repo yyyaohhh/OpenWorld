@@ -252,11 +252,11 @@ export default function MapView({
     ctx.save();
     const grd = ctx.createLinearGradient(0, 0, 0, h);
     if (th === 'light') {
-      grd.addColorStop(0, 'rgba(231, 223, 205, 0.965)');
-      grd.addColorStop(1, 'rgba(215, 206, 186, 0.945)');
+      grd.addColorStop(0, 'rgba(232, 223, 204, 0.80)');
+      grd.addColorStop(1, 'rgba(216, 206, 184, 0.76)');
     } else {
-      grd.addColorStop(0, 'rgba(5,9,15,0.965)');
-      grd.addColorStop(1, 'rgba(7,13,21,0.94)');
+      grd.addColorStop(0, 'rgba(5,9,15,0.84)');
+      grd.addColorStop(1, 'rgba(7,13,21,0.78)');
     }
     ctx.fillStyle = grd;
     ctx.fillRect(0, 0, w, h);
@@ -365,7 +365,7 @@ export default function MapView({
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.font = `700 ${kind === 'unknown' ? 14 : 15}px 'Cormorant Garamond', Georgia, serif`;
+    ctx.font = `700 ${kind === 'unknown' ? 14 : 15}px 'Lora', Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (kind === 'done') {
@@ -380,7 +380,7 @@ export default function MapView({
     }
 
     if (kind !== 'unknown' && zoom >= 13.5) {
-      ctx.font = "600 11px Inter, system-ui, sans-serif";
+      ctx.font = "600 11px 'Plus Jakarta Sans', Inter, system-ui, sans-serif";
       const label = name.length > 26 ? `${name.slice(0, 25)}…` : name;
       const wd = ctx.measureText(label).width;
       ctx.fillStyle = dark ? 'rgba(7,12,19,0.82)' : 'rgba(255,252,244,0.9)';
