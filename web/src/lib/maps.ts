@@ -19,41 +19,41 @@ export function loadGoogleMaps(key: string): Promise<any> {
   return pending;
 }
 
-/** Dark expedition-atlas styling. Keeps enough geography legible under the fog. */
+/** Pelagic Astrolabe Night Map: deep marine abyss, celadon contours, emerald parks. */
 export const MAP_STYLE = [
-  { elementType: 'geometry', stylers: [{ color: '#17222f' }] },
+  { elementType: 'geometry', stylers: [{ color: '#0d2030' }] },
   { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#7d8fa3' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#0b121b' }] },
-  { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#2b3c50' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#7ea3bd' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#06121c' }] },
+  { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#1f3f58' }] },
   { featureType: 'administrative.land_parcel', stylers: [{ visibility: 'off' }] },
-  { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#9fb0c4' }] },
+  { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#b4d0e4' }] },
   { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#1b2d22' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1f2d3d' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#0f2c28' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#152e42' }] },
   { featureType: 'road', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#25364a' }] },
-  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#2d4057' }] },
+  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#1b3952' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#244866' }] },
   { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0a1420' }] },
-  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#3f5569' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#05111b' }] },
+  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#3d6987' }] },
 ];
 
-/** Daylight expedition atlas: warm paper, muted ink, same legibility under the fog. */
+/** Mineral Gallery Daylight Map: cool architectural limestone, cobalt hydrography, botanical sage. */
 export const MAP_STYLE_LIGHT = [
-  { elementType: 'geometry', stylers: [{ color: '#f2ecdd' }] },
+  { elementType: 'geometry', stylers: [{ color: '#eef2f6' }] },
   { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#6b5c3e' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#fbf7ec' }] },
-  { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#d8cdb2' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#47586b' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#f8fafc' }] },
+  { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#cbd5e1' }] },
   { featureType: 'administrative.land_parcel', stylers: [{ visibility: 'off' }] },
   { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#d9e3c8' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#d7ece2' }] },
   { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
   { featureType: 'road', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#fdfaf2' }] },
-  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#f3e3bd' }] },
+  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#f8fafc' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#dce6f2' }] },
   { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c3d7de' }] },
-  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#7c8f98' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c2daf0' }] },
+  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#567999' }] },
 ];

@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Clock, Compass, Flower2, Landmark, MapPin, Plane, RefreshCw, ScrollText, Sparkles, Trees, Waves, Zap } from 'lucide-react';
+import { ArrowRight, Clock, Compass, RefreshCw, Sparkles, Zap } from 'lucide-react';
 import type { Place, Save } from '../types';
 import { BUCKETS, INTERESTS } from '../constants';
 import { recommend } from '../api';
 import { resolvePlaceGeo } from '../store';
 import { prettyDistance } from '../lib/geo';
 import { LangSwitch, useI18n } from '../i18n';
-
-const CATEGORY_ICON: Record<string, typeof MapPin> = {
-  history: Landmark,
-  culture: ScrollText,
-  nature: Trees,
-  sacred: Flower2,
-  landmark: Waves,
-  airport: Plane,
-};
+import { PlaceQIcon } from '../lib/mapIcons';
+import CountryFlag, { resolveCountryCode } from './CountryFlag';
 
 type Pick_ = Place & { bucket: string; hook: string; reason: string; minutes: number };
 
@@ -74,18 +67,17 @@ export default function Discover({ at, save, onStart, onInterests, onMinutes, on
       <div className="pane-inner">
         <div className="pane-head">
           <div className="pane-head-top">
-            <span className="eyebrow">{zh ? '全球智能探索推荐' : 'Worldwide recommendations'}</span>
+            <h1>{zh ? '发现下一站秘境' : 'Discover Next Ground'}</h1>
             <LangSwitch />
           </div>
-          <h1>{zh ? '发现' : 'Discover'}</h1>
-          <p className="muted tiny" style={{ margin: 0 }}>
+          <p className="muted" style={{ margin: '4px 0 0' }}>
             {zh
-              ? '基于你当前位置或地图视野，从 Google Places 真实地理库中为你定制下一站未解锁秘境。'
-              : 'Real places around your position or map view from Google Places, curated for your interests.'}
+              ? '基于你当前位置或地图视野，从真实地理库中为你定制下一处未解锁坐标。'
+              : 'Real places around your position or map view, curated for your exploration style.'}
           </p>
         </div>
 
-        <span className="eyebrow">{zh ? '你的探索偏好' : 'What are you into'}</span>
+        <h3 className="filter-heading">{zh ? '探索偏好（可多选）' : 'Interests'}</h3>
         <div className="interest-row" style={{ marginTop: 8 }}>
           {INTERESTS.map((i) => (
             <button key={i} className={`interest ${save.interests.includes(i) ? 'on' : ''}`} onClick={() => toggle(i)}>
@@ -94,10 +86,10 @@ export default function Discover({ at, save, onStart, onInterests, onMinutes, on
           ))}
         </div>
 
-        <span className="eyebrow">{zh ? '可用探索时长' : 'How long have you got'}</span>
-        <div className="interest-row" style={{ marginTop: 8 }}>
+        <h3 className="filter-heading">{zh ? '可用探索时长' : 'Available time'}</h3>
+        <div className="seg-control" style={{ marginTop: 8, marginBottom: 14, maxWidth: 420 }}>
           {[20, 30, 60, 120].map((m) => (
-            <button key={m} className={`interest ${save.minutes === m ? 'on' : ''}`} onClick={() => onMinutes(m)}>
+            <button key={m} type="button" className={save.minutes === m ? 'on' : ''} onClick={() => onMinutes(m)}>
               {zh ? (m < 60 ? `${m} 分钟` : `${m / 60} 小时`) : m < 60 ? `${m} min` : `${m / 60} hr`}
             </button>
           ))}
@@ -133,8 +125,9 @@ export default function Discover({ at, save, onStart, onInterests, onMinutes, on
             <div className="group-label">{zh ? b.labelZh : b.label}</div>
             {b.items.map((p) => {
               const geo = resolvePlaceGeo(p);
+              const iso = resolveCountryCode(p.countryCode || geo.countryCode, p.country || geo.country);
               const dispCity = placeCity({ ...p, city: geo.city });
-              const dispCountry = placeCountry({ ...p, country: geo.country, countryCode: geo.countryCode });
+              const dispCountry = placeCountry({ ...p, country: geo.country, countryCode: iso || geo.countryCode });
               const loc = [dispCity, dispCountry]
                 .filter(
                   (v, i, a) =>
@@ -158,12 +151,17 @@ export default function Discover({ at, save, onStart, onInterests, onMinutes, on
                   <span className="rec-thumb">
                     {p.photo
                       ? <img src={`/api/places/photo?name=${encodeURIComponent(p.photo)}&w=200`} alt="" loading="lazy" />
-                      : (() => { const I = CATEGORY_ICON[p.category || ''] || MapPin; return <I size={20} />; })()}
+                      : <PlaceQIcon place={p} size={38} />}
                   </span>
                   <span className="rec-body">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <h4>{placeName(p)}</h4>
-                      {loc && <span className="tiny faint" style={{ whiteSpace: 'nowrap' }}>{loc}</span>}
+                      {loc && (
+                        <span className="tiny faint" style={{ whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          {iso && <CountryFlag code={iso} country={p.country || geo.country} width={14} />}
+                          <span>{loc}</span>
+                        </span>
+                      )}
                     </div>
                     {p.hook && <span className="rec-hook">{p.hook}</span>}
                     {p.reason && <span className="rec-why">{p.reason}</span>}
@@ -197,8 +195,8 @@ export default function Discover({ at, save, onStart, onInterests, onMinutes, on
         {origin === 'distance-only' && (
           <p className="tiny faint" style={{ marginTop: 10 }}>
             {zh
-              ? '当前按距离与类别排序 —— 在 .env 中配置 GEMINI_API_KEY 可启用 AI 个性化探索推荐语。'
-              : 'Sorted by proximity & category — add GEMINI_API_KEY in .env for AI-personalised itinerary hooks.'}
+              ? '当前按距离与类别排序，在 .env 中配置 GEMINI_API_KEY 可启用 AI 个性化推荐语。'
+              : 'Sorted by proximity and category. Add GEMINI_API_KEY in .env for AI itinerary hooks.'}
           </p>
         )}
       </div>

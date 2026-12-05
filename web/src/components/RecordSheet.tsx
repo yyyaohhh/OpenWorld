@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Award, Landmark, Loader2, Mic, Plane, RotateCcw, Square, X } from 'lucide-react';
+import { Loader2, Mic, RotateCcw, Square, X } from 'lucide-react';
 import type { Record_ } from '../types';
 import { getQuest, sendJournal } from '../api';
 import { resolvePlaceGeo } from '../store';
 import { startRecording, type Recorder } from '../lib/media';
 import { LangSwitch, useI18n } from '../i18n';
+import Narration from './Narration';
 import PhotoGuide from './PhotoGuide';
 import Stamp from './Stamp';
 
@@ -116,10 +117,15 @@ export default function RecordSheet({ record, onChange, onReplayStamp, onClose, 
               placeId={record.placeId}
               category={record.category}
               name={dispName}
-              countryCode={record.countryCode}
+              nameZh={record.nameZh}
+              city={record.city || geo.city}
+              countryCode={record.countryCode || geo.countryCode}
               iata={record.iata}
               unescoRef={record.unescoRef}
-              size={88}
+              photo={record.photos?.[0]}
+              lat={record.lat}
+              lng={record.lng}
+              size={94}
               date={record.unlockedAt}
             />
             <div style={{ minWidth: 0, flex: 1 }}>
@@ -132,25 +138,18 @@ export default function RecordSheet({ record, onChange, onReplayStamp, onClose, 
                   year: 'numeric',
                 })}
               </div>
-              <div style={{ display: 'flex', gap: 6, marginTop: 9, flexWrap: 'wrap', alignItems: 'center' }}>
-                {record.unescoRef && (
-                  <span className="chip">
-                    <Landmark size={10} /> {zh ? `世遗 #${record.unescoRef}` : `UNESCO #${record.unescoRef}`}
-                  </span>
-                )}
-                {(record.category === 'airport' || record.iata) && (
-                  <span className="chip"><Plane size={10} /> {record.iata || (zh ? '机场' : 'AIRPORT')}</span>
-                )}
-                <span className="chip">{record.xp} XP</span>
-                <span className="chip">
-                  {zh ? `${record.tasksDone}/${record.tasksTotal} 项挑战` : `${record.tasksDone}/${record.tasksTotal} tasks`}
-                </span>
-                <span className="chip">{record.mastered ? (zh ? '完美精通' : 'mastered') : zh ? '已解锁' : 'explored'}</span>
-                {record.mastered && (
-                  <span className="chip"><Award size={10} /> {zh ? '全挑战达成' : 'all challenges'}</span>
-                )}
-                {record.simulated && <span className="chip">{zh ? '模拟' : 'simulated'}</span>}
-              </div>
+              <p className="rs-meta" style={{ marginTop: 6 }}>
+                {[
+                  record.unescoRef ? (zh ? `世界遗产 #${record.unescoRef}` : `UNESCO #${record.unescoRef}`) : null,
+                  record.iata ? record.iata : null,
+                  `${record.xp} XP`,
+                  zh ? `${record.tasksDone}/${record.tasksTotal} 项挑战` : `${record.tasksDone}/${record.tasksTotal} tasks`,
+                  record.mastered ? (zh ? '完美精通' : 'Mastered') : zh ? '已解锁' : 'Explored',
+                  record.simulated ? (zh ? '模拟漫游' : 'Simulated') : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
               <div style={{ display: 'flex', gap: 8, marginTop: 9, flexWrap: 'wrap', alignItems: 'center' }}>
                 {onReplayStamp && (
                   <button className="btn btn-sm" onClick={() => onReplayStamp(record)}>
@@ -162,7 +161,10 @@ export default function RecordSheet({ record, onChange, onReplayStamp, onClose, 
             </div>
           </div>
 
-          <div className="rs-meta">{shownQuestTitle}</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div className="rs-meta">{shownQuestTitle}</div>
+            {shownStory && <Narration text={shownStory} onNote={onNote} />}
+          </div>
           <hr />
 
           <div className="rs-story">
@@ -183,6 +185,10 @@ export default function RecordSheet({ record, onChange, onReplayStamp, onClose, 
                 placeId: record.placeId,
                 name: record.name,
                 nameZh: record.nameZh,
+                city: record.city,
+                cityZh: record.cityZh,
+                country: record.country,
+                countryZh: record.countryZh,
                 category: record.category,
                 iata: record.iata,
                 unescoRef: record.unescoRef,

@@ -1,6 +1,7 @@
 import type { Mode, Place, Quest, QuestBundle, Record_, Save, Task } from './types';
 import type { Lang } from './i18n';
 import { COMPLETION_BONUS } from './constants';
+import { resolveCountryCode } from './components/CountryFlag';
 
 const KEY = 'terra-incognita/v1';
 
@@ -43,14 +44,19 @@ const KNOWN_META: Record<string, { unescoRef?: string; unescoYear?: number; iata
   'seed:unesco-machu-picchu': { unescoRef: '274', unescoYear: 1983 },
   'seed:airport-sin': { iata: 'SIN', airportTier: 'large' },
   'seed:airport-hnd': { iata: 'HND', airportTier: 'large' },
+  'seed:airport-nrt': { iata: 'NRT', airportTier: 'large' },
   'seed:airport-pek': { iata: 'PEK', airportTier: 'large' },
+  'seed:airport-pkx': { iata: 'PKX', airportTier: 'large' },
+  'seed:airport-pvg': { iata: 'PVG', airportTier: 'large' },
+  'seed:airport-sha': { iata: 'SHA', airportTier: 'large' },
+  'seed:airport-hkg': { iata: 'HKG', airportTier: 'large' },
+  'seed:airport-icn': { iata: 'ICN', airportTier: 'large' },
   'seed:airport-dxb': { iata: 'DXB', airportTier: 'large' },
   'seed:airport-lhr': { iata: 'LHR', airportTier: 'large' },
+  'seed:airport-lgw': { iata: 'LGW', airportTier: 'large' },
   'seed:airport-cdg': { iata: 'CDG', airportTier: 'large' },
   'seed:airport-jfk': { iata: 'JFK', airportTier: 'large' },
   'seed:airport-syd': { iata: 'SYD', airportTier: 'large' },
-  'seed:airport-lcy': { iata: 'LCY', airportTier: 'medium' },
-  'seed:airport-xsp': { iata: 'XSP', airportTier: 'medium' },
 };
 
 export function inferContinent(countryCode?: string, country?: string): string {
@@ -89,11 +95,12 @@ export function resolvePlaceGeo(p: {
   }
   if (!city && p.area) city = p.area;
   if (!city && country) city = country;
-  const continent = p.continent?.trim() || inferContinent(countryCode, country);
+  const resolvedCode = resolveCountryCode(countryCode, country) || countryCode;
+  const continent = p.continent?.trim() || inferContinent(resolvedCode, country);
   return {
     city: city || 'Unknown City',
     country: country || 'Unknown Country',
-    countryCode,
+    countryCode: resolvedCode,
     continent,
   };
 }
@@ -246,6 +253,80 @@ export function makeRecord(
   };
 }
 
+/**
+ * Create a permanent Passport & Fog-of-War unlock record for a place the user has already
+ * visited in real life (manual footprint check-in).
+ */
+export function makeVisitedRecord(
+  place: Place,
+  opts: {
+    mode: Mode;
+    lang?: Lang;
+    visitedAt?: number;
+    unlockRadiusM?: number;
+    note?: string;
+    existing?: Record_;
+  }
+): Record_ {
+  const { mode, lang = 'zh', visitedAt, unlockRadiusM, note = '', existing } = opts;
+  const zh = lang === 'zh';
+  const geo = resolvePlaceGeo(place);
+  const meta = KNOWN_META[place.placeId] || {};
+  const dispName = zh ? place.nameZh || place.name : place.name;
+  const where = [
+    zh ? place.cityZh || place.city || geo.city : place.city || geo.city,
+    zh ? place.countryZh || place.country || geo.country : place.country || geo.country,
+  ]
+    .filter((v, i, a) => v && v !== 'Unknown City' && v !== 'Unknown Country' && a.indexOf(v) === i)
+    .join(zh ? ' · ' : ', ');
+
+  const defaultStory = place.blurb
+    ? `${place.blurb}\n\n${
+        zh
+          ? `这处位于${where || '远方'}的坐标已由你凭真实旅行足迹点亮，周边的战争迷雾随之永久消散。`
+          : `Unlocked from your personal travel history in ${where || 'the world'}, clearing the surrounding fog of war.`
+      }`
+    : zh
+      ? `你曾亲自踏足${dispName}${where ? `（${where}）` : ''}。这枚过往足迹已正式收入你的探险家数字护照，并为你永久拨开了这片土地上的战争迷雾。\n\n你可以随时在下方的「个人旅行随笔」或语音记录中写下当时的旅途回忆与故事。`
+      : `You have visited ${dispName}${where ? ` (${where})` : ''}. This personal travel footprint is now embossed in your Explorer's Passport and permanently clears the fog of war around these coordinates.\n\nAdd your own travel notes, spoken memories, or photographs below anytime.`;
+
+  return {
+    placeId: place.placeId,
+    name: place.name,
+    nameZh: place.nameZh || existing?.nameZh,
+    area: place.area,
+    areaZh: place.areaZh || existing?.areaZh,
+    city: place.city || existing?.city || geo.city,
+    cityZh: place.cityZh || existing?.cityZh,
+    country: place.country || existing?.country || geo.country,
+    countryZh: place.countryZh || existing?.countryZh,
+    countryCode: place.countryCode || existing?.countryCode || geo.countryCode,
+    continent: place.continent || existing?.continent || geo.continent || undefined,
+    iata: place.iata || existing?.iata || meta.iata,
+    airportTier: place.airportTier || existing?.airportTier || meta.airportTier,
+    unescoRef: place.unescoRef || existing?.unescoRef || meta.unescoRef,
+    unescoYear: place.unescoYear || existing?.unescoYear || meta.unescoYear,
+    address: place.address || existing?.address,
+    lat: place.lat,
+    lng: place.lng,
+    category: place.category || (meta.iata ? 'airport' : 'landmark'),
+    questTitle: existing?.questTitle || (zh ? '过往足迹点亮 · 迷雾已驱散' : 'Visited Footprint · Fog Cleared'),
+    story: existing?.story || defaultStory,
+    sources: existing?.sources || [],
+    unlockedAt: visitedAt ?? existing?.unlockedAt ?? Date.now(),
+    unlockRadiusM: unlockRadiusM ?? existing?.unlockRadiusM ?? 250,
+    xp: existing?.xp ?? COMPLETION_BONUS,
+    tasksDone: Math.max(1, existing?.tasksDone ?? 1),
+    tasksTotal: Math.max(1, existing?.tasksTotal ?? 1),
+    mastered: existing?.mastered ?? false,
+    photos: existing?.photos ?? [],
+    photoSpots: existing?.photoSpots,
+    note: note.trim() ? note.trim() : existing?.note ?? '',
+    voice: existing?.voice,
+    simulated: mode === 'demo',
+  };
+}
+
 /* ---------------- collection statistics (Places Been style) ---------------- */
 export function collectionStats(save_: Save) {
   const rs = Object.values(save_.records);
@@ -257,17 +338,21 @@ export function collectionStats(save_: Save) {
   let unescoSites = 0;
   let largeAirports = 0;
   let mediumAirports = 0;
+  const airportCountrySet = new Set<string>();
 
   for (const r of rs) {
     const geo = resolvePlaceGeo(r);
+    const iso = resolveCountryCode(r.countryCode || geo.countryCode, r.country || geo.country);
+    const countryKey = iso || geo.country;
     if (geo.continent) continents.add(geo.continent);
-    if (geo.country && geo.country !== 'Unknown Country') countries.add(geo.country);
-    if (geo.countryCode) countryCodes.add(geo.countryCode.toUpperCase());
+    if (geo.country && geo.country !== 'Unknown Country' && countryKey) countries.add(countryKey);
+    if (iso) countryCodes.add(iso);
     if (geo.city && geo.city !== 'Unknown City') cities.add(geo.city);
     if (r.unescoRef) unescoSites++;
     if (r.category === 'airport' || r.iata) {
       if (r.airportTier === 'medium') mediumAirports++;
       else largeAirports++;
+      if (countryKey && geo.country !== 'Unknown Country') airportCountrySet.add(countryKey);
     }
   }
 
@@ -284,6 +369,7 @@ export function collectionStats(save_: Save) {
     largeAirports,
     mediumAirports,
     totalAirports: largeAirports + mediumAirports,
+    airportCountries: airportCountrySet.size,
     worldPct,
   };
 }

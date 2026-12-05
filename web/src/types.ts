@@ -1,5 +1,23 @@
 export type LatLng = { lat: number; lng: number };
 
+export type PlacePhotoToken = {
+  name: string;
+  widthPx?: number;
+  heightPx?: number;
+  author?: string;
+  authorUri?: string;
+};
+
+export type SpotRefPhoto = {
+  url: string;
+  placeLabel?: string;
+  author?: string;
+  authorUri?: string;
+  source: 'google-places' | 'wikimedia' | 'wikipedia';
+  widthPx?: number;
+  heightPx?: number;
+};
+
 export type Place = {
   placeId: string;
   name: string;
@@ -26,6 +44,7 @@ export type Place = {
   ratingCount?: number;
   blurb?: string;
   photo?: string | null;
+  placePhotos?: PlacePhotoToken[];
   distance?: number;
 };
 
@@ -95,6 +114,7 @@ export type QuestBundle = {
   origin: 'seed-cache' | 'memory-cache' | 'gemini-live' | 'atlas-fallback';
   grounded: boolean;
   lang?: 'zh' | 'en';
+  place?: Place;
   models?: Record<string, string>;
 };
 
@@ -165,6 +185,7 @@ export type Config = {
   unlockRadiusM: number;
   arrivalRadiusM: number;
   hasGemini: boolean;
+  hasNeuralTts?: boolean;
   hasPlaces: boolean;
   demoLocations: Place[];
   worldDemoLocations?: Place[];

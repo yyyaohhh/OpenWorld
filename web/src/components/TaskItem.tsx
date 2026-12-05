@@ -58,7 +58,7 @@ export default function TaskItem({
   const checkIn = () => {
     if (distanceM == null) {
       return onNote(
-        zh ? '尚未获取位置 —— 请开启 GPS 或选择一个模拟坐标' : 'No position yet — turn on GPS or pick a demo location',
+        zh ? '尚未获取位置，请开启 GPS 或选择一个模拟坐标' : 'No position yet. Turn on GPS or pick a demo location',
         true
       );
     }
@@ -136,7 +136,7 @@ export default function TaskItem({
       setTimeout(() => { onDone(task, { method: 'quiz', confidence: 1, at: Date.now() }); close(); }, 600);
     } else {
       onNote(
-        zh ? '再想一想 —— 线索就藏在上方的田野考据中' : 'Not that one — the answer is in the field notes',
+        zh ? '再想一想，线索就藏在上方的实地考据中' : 'Not that one. Check the historical notes above.',
         true
       );
       setTimeout(() => setPicked(null), 1100);
@@ -214,18 +214,14 @@ export default function TaskItem({
             <span className="task-title">{task.title}</span>
             {task.description && <span className="task-desc">{task.description}</span>}
             <span className="task-meta">
-              <span className="chip">
-                <Icon size={10} /> {(zh ? TASK_LABEL_ZH[task.type] : TASK_LABEL[task.type]) || task.type}
+              <span className="meta-ledger">
+                <Icon size={12} style={{ verticalAlign: -2, marginRight: 4 }} />
+                {(zh ? TASK_LABEL_ZH[task.type] : TASK_LABEL[task.type]) || task.type}
+                {' · '}
+                {task.required ? (zh ? '主线必做' : 'Required') : zh ? '选做挑战' : 'Optional'}
+                {task.done && task.proof ? ` · ${proofLabel(task.proof.method)}` : ''}
               </span>
-              {task.required ? (
-                <span className="chip gold">{zh ? '必做' : 'required'}</span>
-              ) : (
-                <span className="chip">{zh ? '选做' : 'optional'}</span>
-              )}
               <span className="xp-tag">+{task.xp} XP</span>
-              {task.done && task.proof && (
-                <span className="chip moss">{proofLabel(task.proof.method)}</span>
-              )}
             </span>
           </span>
           {task.done && onUndo && (
@@ -256,16 +252,15 @@ export default function TaskItem({
               <Pencil size={13} />
             </span>
           )}
-          {!task.done && onDelete && task.source === 'player' && (
+          {onDelete && !task.required && (
             <span
               role="button"
               tabIndex={0}
-              className="faint"
-              style={{ padding: 3 }}
+              className="task-del-btn"
               onClick={(e) => { e.stopPropagation(); onDelete(task); }}
-              onKeyDown={(e) => e.key === 'Enter' && onDelete(task)}
-              aria-label={zh ? '删除目标' : 'Delete task'}
-              title={zh ? '删除挑战' : 'Delete challenge'}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onDelete(task); } }}
+              aria-label={zh ? '移除此项挑战' : 'Remove challenge'}
+              title={zh ? '移除此项挑战' : 'Remove challenge'}
             >
               <Trash2 size={14} />
             </span>
@@ -387,7 +382,7 @@ export default function TaskItem({
                     manual(zh ? 'AI 判定尚不确定后由玩家现场确认完成。' : 'Confirmed by the player after an inconclusive check.')
                   }
                 >
-                  {zh ? '我已在现场完成 —— 手动确认' : 'I did this — mark it myself'}
+                  {zh ? '我已在现场完成，手动确认' : 'I completed this on site'}
                 </button>
               )}
             </div>
@@ -399,7 +394,7 @@ export default function TaskItem({
               style={{ marginTop: 9 }}
               onClick={() => manual(zh ? 'AI 核验暂不可用，由玩家手动确认。' : 'AI check unavailable; confirmed by the player.')}
             >
-              {zh ? 'AI 核验暂不可用 —— 手动标记完成' : 'Checking is unavailable — mark it myself'}
+              {zh ? 'AI 核验暂不可用，手动标记完成' : 'Verification unavailable, mark complete'}
             </button>
           )}
         </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Clock, Landmark, Link2, Navigation, Plane, Plus, RefreshCw, Sparkles, Trophy, X, Zap, ChevronDown } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Link2, Navigation, Plus, RefreshCw, Sparkles, Trash2, Trophy, X } from 'lucide-react';
 import type { Place, QuestBundle, Task } from '../types';
 import { PERSONAL_XP } from '../constants';
 import { allDone, doneCount, requiredDone, requiredTasks, resolvePlaceGeo } from '../store';
@@ -29,6 +29,7 @@ type Props = {
   onPhoto: (dataUrl: string) => void;
   onUnlock: () => void;
   onRegenerate: () => void;
+  onRemoveQuest?: () => void;
   onClose: () => void;
   onNote: (m: string, warn?: boolean) => void;
 };
@@ -98,26 +99,28 @@ export default function QuestSheet(p: Props) {
           <X size={16} />
         </button>
         <div className="sheet-scroll">
-          <div className="quest-kicker" style={{ paddingRight: 36 }}>
-            <span className="eyebrow">{kickerLoc}</span>
-            {place.unescoRef && (
-              <span className="chip gold">
-                <Landmark size={10} /> {zh ? `世界遗产 #${place.unescoRef}` : `UNESCO #${place.unescoRef}`}
-              </span>
-            )}
-            {(place.category === 'airport' || place.iata) && (
-              <span className="chip">
-                <Plane size={10} /> {place.iata ? `${place.iata} · ` : ''}
-                {place.airportTier === 'medium' ? (zh ? '区域机场' : 'Medium Airport') : zh ? '枢纽机场' : 'Airport'}
-              </span>
-            )}
-            {p.distanceM != null && (
-              <span className="chip">
-                {zh ? `距此 ${prettyDistance(p.distanceM, lang)}` : `${prettyDistance(p.distanceM, lang)} away`}
-              </span>
-            )}
-            {p.simulated && <span className="chip gold">{zh ? '模拟模式' : 'simulated'}</span>}
-            <LangSwitch />
+          <div className="sheet-topbar">
+            <span className="meta-ledger">
+              {kickerLoc}
+              {place.unescoRef ? (zh ? ` · 世界遗产 #${place.unescoRef}` : ` · UNESCO #${place.unescoRef}`) : ''}
+              {place.iata ? ` · ${place.iata}` : ''}
+              {p.distanceM != null ? (zh ? ` · 距此 ${prettyDistance(p.distanceM, lang)}` : ` · ${prettyDistance(p.distanceM, lang)} away`) : ''}
+              {p.simulated ? (zh ? ' · 模拟漫游' : ' · Simulated') : ''}
+            </span>
+            <span className="sheet-topbar-actions">
+              {p.onRemoveQuest && !p.unlocked && (
+                <button
+                  type="button"
+                  className="sheet-remove-icon"
+                  onClick={p.onRemoveQuest}
+                  aria-label={zh ? '移除此探索任务' : 'Remove this quest'}
+                  title={zh ? '移除此探索任务' : 'Remove this quest'}
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+              <LangSwitch />
+            </span>
           </div>
 
           {farInDemo && (
@@ -155,31 +158,28 @@ export default function QuestSheet(p: Props) {
           {bundle && (
             <>
               <h2 className="quest-title">{bundle.quest.title}</h2>
-              <div className="quest-kicker" style={{ marginBottom: 14 }}>
-                <span className="chip">
-                  {zh ? DIFF_ZH[bundle.quest.difficulty] || bundle.quest.difficulty : bundle.quest.difficulty}
-                </span>
-                <span className="chip">
-                  <Clock size={10} /> {bundle.quest.minutes} {zh ? '分钟' : 'min'}
-                </span>
-                <span className="chip gold">
-                  <Zap size={10} /> {zh ? `最高 ${bundle.quest.totalXp} XP` : `up to ${bundle.quest.totalXp} XP`}
-                </span>
-                <span className="chip">
-                  {(zh ? ORIGIN_LABEL_ZH[bundle.origin] : ORIGIN_LABEL_EN[bundle.origin]) || bundle.origin}
-                </span>
-              </div>
+              <p className="meta-ledger" style={{ margin: '0 0 12px' }}>
+                {zh ? DIFF_ZH[bundle.quest.difficulty] || bundle.quest.difficulty : bundle.quest.difficulty}
+                {' · '}
+                {bundle.quest.minutes} {zh ? '分钟' : 'min'}
+                {' · '}
+                <strong style={{ color: 'var(--gold)' }}>
+                  {zh ? `最高 ${bundle.quest.totalXp} XP` : `Up to ${bundle.quest.totalXp} XP`}
+                </strong>
+                {' · '}
+                {(zh ? ORIGIN_LABEL_ZH[bundle.origin] : ORIGIN_LABEL_EN[bundle.origin]) || bundle.origin}
+              </p>
 
               <p className="quest-intro">{bundle.quest.intro}</p>
 
               <div className="story">
                 <div className="story-head">
-                  <span className="eyebrow">
+                  <h3 className="story-heading">
                     {zh
-                      ? `田野考据笔记${bundle.grounded ? ' · 史料核证' : ''}`
-                      : `Field notes${bundle.grounded ? ' · grounded in sources' : ''}`}
-                  </span>
-                  <Narration text={bundle.story} onNote={p.onNote} />
+                      ? `实地历史考据${bundle.grounded ? '（史料核证）' : ''}`
+                      : `Historical field notes${bundle.grounded ? ' (grounded)' : ''}`}
+                  </h3>
+                  <Narration text={bundle.story} hasGemini={p.hasGemini} onNote={p.onNote} />
                 </div>
                 {(() => {
                   const paras = bundle.story.split(/\n{2,}/).filter(Boolean);
@@ -207,7 +207,7 @@ export default function QuestSheet(p: Props) {
                 })()}
                 {bundle.sources.length > 0 && (
                   <>
-                    <div className="eyebrow" style={{ marginTop: 13 }}>
+                    <div className="meta-ledger" style={{ marginTop: 13 }}>
                       {zh ? '史料参考来源' : 'Checked against'}
                     </div>
                     <div className="sources">
@@ -339,10 +339,19 @@ export default function QuestSheet(p: Props) {
                 )}
               </div>
 
-              {p.hasGemini && (
-                <button className="btn btn-ghost btn-sm btn-wide" style={{ marginTop: 9 }} onClick={p.onRegenerate}>
-                  <RefreshCw size={13} /> {zh ? '由 Gemini 重新生成任务' : 'Regenerate with Gemini'}
-                </button>
+              {(p.hasGemini || (p.onRemoveQuest && !p.unlocked)) && (
+                <div className="quest-foot-actions">
+                  {p.hasGemini && (
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={p.onRegenerate}>
+                      <RefreshCw size={13} /> {zh ? '重新生成任务' : 'Regenerate quest'}
+                    </button>
+                  )}
+                  {p.onRemoveQuest && !p.unlocked && (
+                    <button type="button" className="btn btn-danger-ghost btn-sm" onClick={p.onRemoveQuest}>
+                      <Trash2 size={13} /> {zh ? '移除此探索任务' : 'Remove quest'}
+                    </button>
+                  )}
+                </div>
               )}
             </>
           )}

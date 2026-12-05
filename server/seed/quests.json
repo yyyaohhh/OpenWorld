@@ -534,40 +534,111 @@
       ]
     }
   },
-  "seed:airport-lcy": {
-    "story": "Look at the strip of tarmac squeezed between two flooded Victorian dock basins in East London: opened in 1987 on the former quay wall between King George V Dock and Royal Albert Dock, London City Airport sits on ground where ocean liners once unloaded Empire cargo.\n\nBecause Canary Wharf's skyscrapers stand just west of the threshold, aircraft certified for LCY must fly a unusually steep 5.5-degree glidepath — nearly twice a normal airliner's descent angle — before turning right beside water.\n\nWalk along the free public Royal Docks waterfront path opposite the runway and compare Victorian dock masonry with regional jets parked across the basin.",
+  "seed:airport-nrt": {
+    "story": "Opened in May 1978 on the former Imperial Stock Farm at Sanrizuka, Narita International Airport pairs with bayside Haneda as Greater Tokyo's only two major civil commercial air gateways — launching long-haul widebodies across the Pacific and Eurasia.\n\nOn the fifth floor of Terminal 1 sits a free open-air observation deck directly alongside the 4,000-metre A Runway, built with camera lens apertures in the wire fence so visitors without a boarding pass can watch intercontinental jets touch down at close range.\n\nStep out onto the free 5F observation deck at Narita Terminal 1 or Terminal 2 and frame a widebody airliner taxiing past the main runway.",
     "sources": [
-      { "title": "Royal Docks History: From Cargo Quays to Runway", "uri": "https://www.royaldocks.london/" }
+      { "title": "Narita International Airport: Observation Decks", "uri": "https://www.narita-airport.jp/en/" }
     ],
     "quest": {
-      "title": "LCY · A Runway Built On A Victorian Quay",
-      "intro": "Between two 19th-century shipping docks in East London sits a short regional runway requiring a steep 5.5-degree dive over Canary Wharf.",
+      "title": "NRT · Tokyo's 4,000-Metre Pacific Gateway",
+      "intro": "Paired with Haneda across Greater Tokyo, Narita launches Japan's trans-oceanic fleet. Head up to the free 5th-floor open-air deck facing the 4,000-metre main runway.",
       "difficulty": "easy",
       "minutes": 25,
       "tasks": [
-        { "title": "Reach Royal Docks (LCY)", "description": "Arrive at London City Airport's DLR entrance or the public dockside footpath and check in.", "type": "gps", "criteria": "Player is within the arrival radius of London City Airport.", "required": true },
-        { "title": "Read the aviation notes", "description": "Learn why LCY requires a 5.5-degree approach and what stood here before 1987.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
-        { "title": "Photograph the dock basin & runway quay", "description": "From the public dockside promenade or DLR footbridge, photograph the water of Royal Docks framing the airport quay.", "type": "photo", "criteria": "The photo shows dock water, quay walls, DLR bridge or parked regional aircraft around London City Airport from public ground.", "required": true },
-        { "title": "What steep glidepath angle do aircraft fly into LCY?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "To clear East London's towers, what descent angle is required at London City Airport?", "options": ["5.5 degrees", "3.0 degrees", "1.5 degrees", "9.0 degrees"], "answerIndex": 0, "required": false }
+        { "title": "Arrive at Tokyo Narita (NRT)", "description": "Reach a public terminal hall or the free 5F observation deck at Narita International Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Narita International Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Learn what occupied Sanrizuka before Narita opened in May 1978.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph Runway A or widebodies from the deck", "description": "From the free observation deck or public landside concourse, photograph aircraft on the apron or the 4,000m runway.", "type": "photo", "criteria": "The photo shows aircraft, runway views, or terminal architecture from Narita's public observation deck or landside hall.", "required": true },
+        { "title": "How long is Narita's main A Runway?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Built for fully laden intercontinental widebodies, how long is Narita's main A Runway?", "options": ["4,000 metres", "1,800 metres", "2,200 metres", "5,500 metres"], "answerIndex": 0, "required": false }
       ]
     }
   },
-  "seed:airport-xsp": {
-    "story": "Completed in 1928 as RAF Seletar and opened to Singapore's earliest Imperial Airways mail flights in 1930, Seletar was Singapore's very first international airfield — years before Kallang, Paya Lebar or Changi existed.\n\nAround the modern regional terminal at Seletar Aerospace Park still stand conserved black-and-white colonial bungalows along The Oval where pre-war pilots and engineers lived beneath rain trees.\n\nVisit the public Seletar Passenger Terminal forecourt or the conserved colonial aviation precinct nearby and spot the quiet regional apron.",
+  "seed:airport-pkx": {
+    "story": "Seen from above north of the Yongding River, Beijing Daxing International Airport — opened in September 2019 — unfolds like a bronze six-rayed starfish: Zaha Hadid Architects and ADP Ingénierie supported the world's largest single-structure terminal roof on just eight giant flowing C-shaped columns.\n\nDespite its vast footprint, the radial layout keeps every gate within a 600-metre walk of the central courtyard, with five traditional Chinese gardens tucked at the tips of its piers.\n\nStand in the public 4th-floor departures atrium and look up at daylight pouring down the double-curved steel lattice.",
     "sources": [
-      { "title": "Roots SG: Seletar Aerospace Park Heritage Trail", "uri": "https://www.roots.gov.sg/" },
-      { "title": "Seletar Airport: About Us", "uri": "https://www.seletarairport.com/" }
+      { "title": "Zaha Hadid Architects: Beijing Daxing International Airport", "uri": "https://www.zaha-hadid.com/" }
     ],
     "quest": {
-      "title": "XSP · Singapore's First Sky Gate",
-      "intro": "Half a century before Changi opened, Singapore's first international airmail touched down here in 1930 beside rain trees and black-and-white bungalows.",
+      "title": "PKX · Eight C-Columns Holding A Starfish Sky",
+      "intro": "Stand beneath the world's largest single-terminal roof shell in southern Beijing, held aloft by eight sweeping C-shaped structural funnels.",
       "difficulty": "easy",
       "minutes": 25,
       "tasks": [
-        { "title": "Arrive at Seletar (XSP)", "description": "Reach the public Seletar Airport terminal forecourt or Aerospace Park heritage lane and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Seletar Airport.", "required": true },
-        { "title": "Read the aviation notes", "description": "Discover when Singapore's first civil airmail flights landed at Seletar.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
-        { "title": "Photograph Seletar's terminal or heritage precinct", "description": "From public ground, photograph the Seletar Passenger Terminal facade or one of the conserved colonial bungalows nearby.", "type": "photo", "criteria": "The photo shows Seletar Airport's public terminal exterior, aviation heritage signage, or colonial black-and-white bungalows.", "required": true },
-        { "title": "In what year did civil airmail flights start using Seletar?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "After opening as an RAF station in 1928, when did Seletar welcome Singapore's first civil airmail flights?", "options": ["1930", "1955", "1981", "1965"], "answerIndex": 0, "required": false }
+        { "title": "Arrive at Beijing Daxing (PKX)", "description": "Reach the public landside check-in hall or rail concourse at Beijing Daxing International Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Beijing Daxing Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Discover how many giant C-columns support the central vault and why the piers radiate outward.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph a C-column & skylight vault", "description": "From the public departures hall, photograph one of the flowing C-shaped structural columns and roof skylights.", "type": "photo", "criteria": "The photo shows Daxing Airport's signature curved C-columns or radial skylight lattice from the public hall.", "required": true },
+        { "title": "How many giant C-shaped columns support PKX's central vault?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "How many primary C-shaped structural columns carry Beijing Daxing's central roof?", "options": ["8", "4", "16", "24"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-pvg": {
+    "story": "On reclaimed tidal reed flats along the East China Sea coast, French architect Paul Andreu shaped Shanghai Pudong International Airport's 1999 Terminal 1 roof like a silver gull poised in mid-wingbeat, suspended from cable-stayed steel trusses.\n\nDirectly between Terminals 1 and 2 sits the station of the world's first commercial high-speed magnetic-levitation train, built to sprint toward downtown Pudong at up to 430 km/h.\n\nPause in the public departures concourse or the central Maglev link bridge and trace the wave-like steel wing trusses overhead.",
+    "sources": [
+      { "title": "Shanghai Airport Authority: Pudong International Airport", "uri": "https://www.shairport.com/" }
+    ],
+    "quest": {
+      "title": "PVG · Silver Gull Wings On The East China Sea",
+      "intro": "Once coastal reed flats at the mouth of the Yangtze, Pudong now lifts cable-stayed gull-wing roofs beside the world's first commercial high-speed Maglev station.",
+      "difficulty": "easy",
+      "minutes": 20,
+      "tasks": [
+        { "title": "Arrive at Shanghai Pudong (PVG)", "description": "Reach a public landside hall or the central transit concourse at Shanghai Pudong Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Shanghai Pudong Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Learn who designed PVG's gull-wing roof and what rail first sits between T1 and T2.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the wave-shaped steel wing trusses", "description": "From the public departures hall or transit concourse, photograph PVG's curved steel trusses and skylight waves.", "type": "photo", "criteria": "The photo shows Pudong Airport's curved wave-shaped roof trusses, cable-stayed glass facade or transit atrium.", "required": true },
+        { "title": "What world-first rail line sits between PVG's terminals?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "The transit hub between Pudong Terminals 1 and 2 houses the world's first commercial what?", "options": ["High-speed Maglev line", "Cogwheel mountain railway", "Suspended cable monorail", "Undersea steam line"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-hkg": {
+    "story": "On the night of 5 July 1998, as the last airliner banked away from downtown Kai Tak's checkerboard hillside, convoys raced across bridges to a newly levelled island formed by uniting Chek Lap Kok and Lam Chau — opening Foster + Partners' Hong Kong International Airport at dawn.\n\nTerminal 1 stretches 1.2 kilometres beneath repeating 36-metre lightweight steel barrel vaults aligned to guide passengers intuitively toward the South China Sea and Lantau's green peaks.\n\nStand in the public landside departures or arrivals meeters-and-greeters hall and follow the rhythm of luminous barrel vaults.",
+    "sources": [
+      { "title": "Hong Kong International Airport: Chek Lap Kok Story", "uri": "https://www.hongkongairport.com/" }
+    ],
+    "quest": {
+      "title": "HKG · The Overnight Move To Chek Lap Kok",
+      "intro": "In a single July night in 1998, an entire international hub moved from downtown Kai Tak to a sculpted island off Lantau beneath 1.2 km of luminous steel vaults.",
+      "difficulty": "easy",
+      "minutes": 20,
+      "tasks": [
+        { "title": "Arrive at Chek Lap Kok (HKG)", "description": "Reach the public landside departures or arrivals hall at Hong Kong International Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Hong Kong International Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Read about the overnight July 1998 transfer from Kai Tak to Chek Lap Kok.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the barrel-vaulted roof canopy", "description": "In the public Terminal 1 hall, photograph Foster's repeating curved steel roof vaults and skylights.", "type": "photo", "criteria": "The photo shows Hong Kong International Airport's signature arched barrel-vault ceiling and skylights from the public hall.", "required": true },
+        { "title": "In what year did HKG move overnight from Kai Tak to Chek Lap Kok?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "When did Hong Kong's aviation hub relocate overnight from Kai Tak to Chek Lap Kok?", "options": ["1998", "1984", "2008", "1972"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-icn": {
+    "story": "Built by diking the shallow tidal sea between Yeongjongdo and Yongyudo islands off Incheon, Seoul Incheon International Airport opened in March 2001 beneath a sweeping cable-stayed roof whose upturned eaves echo traditional Korean Hanok timber roofs and ancient sailing prows.\n\nOn the top floor of Terminal 2, a free public observation gallery looks directly out over widebody jets lining the Yellow Sea apron.\n\nVisit the public departures concourse or the free T2 observation gallery and trace the upturned Hanok-inspired roofline.",
+    "sources": [
+      { "title": "Incheon International Airport: Architecture & Observatory", "uri": "https://www.airport.kr/" }
+    ],
+    "quest": {
+      "title": "ICN · Hanok Eaves Between Two Yellow Sea Islands",
+      "intro": "Reclaimed between two tidal islands off Incheon, Korea's main air gateway lifts a sweeping Hanok-inspired roof with a free public observatory in Terminal 2.",
+      "difficulty": "easy",
+      "minutes": 20,
+      "tasks": [
+        { "title": "Arrive at Seoul Incheon (ICN)", "description": "Reach a public landside hall or the free T2 observatory at Incheon International Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Incheon International Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Learn which two islands were joined for ICN and what inspired its curved eaves.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the sweeping roof or T2 apron view", "description": "From a public landside hall or the free T2 observatory, photograph the curved steel roof or parked widebodies.", "type": "photo", "criteria": "The photo shows Incheon Airport's curved roof structure or apron aircraft view from a public area.", "required": true },
+        { "title": "Which two islands were linked to build Incheon Airport?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Incheon International Airport was built on tidal flats linking which two islands?", "options": ["Yeongjongdo & Yongyudo", "Jejudo & Udo", "Ganghwado & Ulleungdo", "Geojedo & Namhaedo"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:airport-lgw": {
+    "story": "When Gatwick opened south of London in 1936, its circular 'Beehive' terminal let passengers step off a mainline train, walk through a subway tunnel directly into a round concourse, and board airliners under telescopic canopies — pioneering integrated rail-to-air travel.\n\nRebuilt and reopened by Queen Elizabeth II in 1958 directly straddling the Brighton Main Line, Gatwick paired with Heathrow as London's major southern civil hub.\n\nPause in the public rail-air concourse or ride the free landside shuttle between North and South Terminals.",
+    "sources": [
+      { "title": "London Gatwick: History From The 1936 Beehive", "uri": "https://www.gatwickairport.com/" }
+    ],
+    "quest": {
+      "title": "LGW · The 1936 Beehive That Married Train To Plane",
+      "intro": "In 1936 Gatwick's circular Beehive terminal pioneered walking straight from a train platform onto an airliner — and today it anchors London's southern sky.",
+      "difficulty": "easy",
+      "minutes": 20,
+      "tasks": [
+        { "title": "Arrive at London Gatwick (LGW)", "description": "Reach the public North or South Terminal landside concourse or rail bridge at Gatwick Airport and check in.", "type": "gps", "criteria": "Player is within the arrival radius of London Gatwick Airport.", "required": true },
+        { "title": "Read the aviation notes", "description": "Discover how Gatwick's 1936 circular terminal pioneered rail-to-air travel.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph LGW's rail-air concourse or shuttle view", "description": "From public landside ground or the inter-terminal shuttle, photograph Gatwick's terminal concourse or airport architecture.", "type": "photo", "criteria": "The photo shows public terminal architecture, signage, or shuttle/rail concourse at London Gatwick.", "required": true },
+        { "title": "What was Gatwick's pioneering 1936 circular terminal called?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "What nickname was given to Gatwick's 1936 circular rail-connected terminal?", "options": ["The Beehive", "The Crystal Palace", "The Flying Saucer", "The Lighthouse"], "answerIndex": 0, "required": false }
       ]
     }
   }

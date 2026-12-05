@@ -6,14 +6,16 @@ import {
   Building2,
   Globe2,
   Landmark,
-  Lock,
   MapPinned,
   Plane,
+  Sparkles,
 } from 'lucide-react';
 import type { Place, Record_, Save } from '../types';
 import { achievements, collectionStats, resolvePlaceGeo } from '../store';
 import { levelOf } from '../lib/levels';
 import { LangSwitch, useI18n } from '../i18n';
+import { PlaceQIcon } from '../lib/mapIcons';
+import CountryFlag, { resolveCountryCode } from './CountryFlag';
 import Stamp from './Stamp';
 import RecordSheet from './RecordSheet';
 
@@ -25,6 +27,7 @@ type Props = {
   onChangeRecord: (next: Record_) => void;
   onStart: (place: Place) => void;
   onGoToMapLayer: (layer: 'all' | 'unesco' | 'airport') => void;
+  onOpenVisited?: () => void;
   onReplayStamp?: (record: Record_) => void;
   onNote: (m: string, warn?: boolean) => void;
 };
@@ -33,10 +36,10 @@ type GroupBy = 'country' | 'city' | 'category' | 'date';
 type CollectionView = 'all' | 'unesco' | 'airport';
 
 const GROUP_LABELS_EN: Record<GroupBy, string> = {
-  country: 'by country',
-  city: 'by city',
-  category: 'by category',
-  date: 'by date',
+  country: 'By country',
+  city: 'By city',
+  category: 'By category',
+  date: 'By date',
 };
 
 const GROUP_LABELS_ZH: Record<GroupBy, string> = {
@@ -46,13 +49,6 @@ const GROUP_LABELS_ZH: Record<GroupBy, string> = {
   date: '按日期',
 };
 
-/** Convert ISO-3166-1 alpha-2 country code (e.g. 'SG', 'JP') into its Unicode flag emoji. */
-function flagEmoji(cc?: string): string {
-  const clean = (cc || '').trim().toUpperCase();
-  if (!/^[A-Z]{2}$/.test(clean)) return '🏳️';
-  return String.fromCodePoint(127397 + clean.charCodeAt(0), 127397 + clean.charCodeAt(1));
-}
-
 export default function Passport({
   save,
   suggestions,
@@ -61,6 +57,7 @@ export default function Passport({
   onChangeRecord,
   onStart,
   onGoToMapLayer,
+  onOpenVisited,
   onReplayStamp,
   onNote,
 }: Props) {
@@ -112,13 +109,16 @@ export default function Passport({
   }, [collection, unescoCatalog, airportCatalog, suggestions, save.records]);
 
   const countryFlags = useMemo(() => {
-    const seen = new Map<string, { label: string; code: string }>();
+    const seen = new Map<string, { label: string; code: string; rawCountry: string }>();
     for (const r of records) {
       const geo = resolvePlaceGeo(r);
-      if (geo.country && geo.country !== 'Unknown Country' && !seen.has(geo.country)) {
-        seen.set(geo.country, {
-          label: placeCountry({ ...r, country: geo.country, countryCode: geo.countryCode }),
-          code: geo.countryCode || '',
+      const code = resolveCountryCode(r.countryCode || geo.countryCode, r.country || geo.country);
+      const key = code || geo.country;
+      if (geo.country && geo.country !== 'Unknown Country' && key && !seen.has(key)) {
+        seen.set(key, {
+          label: placeCountry({ ...r, country: geo.country, countryCode: code || geo.countryCode }),
+          code,
+          rawCountry: r.country || geo.country,
         });
       }
     }
@@ -129,14 +129,16 @@ export default function Passport({
     <div className="pane">
       <div className="pane-inner">
         <div className="passport-cover">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-            <BookMarked size={20} color="#f0d089" />
+          <div className="passport-cover-top">
+            <span className="passport-seal">
+              <BookMarked size={18} />
+            </span>
             <LangSwitch />
           </div>
-          <h2>{zh ? '探险家数字护照' : "EXPLORER'S PASSPORT"}</h2>
-          <div className="eyebrow" style={{ color: '#9eb7a3' }}>
+          <h1>{zh ? '探险家数字护照' : "Explorer's Passport"}</h1>
+          <p className="passport-rank">
             {lv.title} · {zh ? `第 ${lv.level} 级` : `Level ${lv.level}`}
-          </div>
+          </p>
           <div className="pc-stats">
             <div><b>{stats.places}</b><span>{zh ? '已解锁地点' : 'Places'}</span></div>
             <div><b>{stats.countries}</b><span>{zh ? '到访国家' : 'Countries'}</span></div>
@@ -147,7 +149,24 @@ export default function Passport({
           </div>
         </div>
 
-        {/* Places Been–inspired World Collection Atlas */}
+        {onOpenVisited && (
+          <button type="button" className="passport-visited-banner" onClick={onOpenVisited}>
+            <span className="pvb-icon">
+              <Sparkles size={16} />
+            </span>
+            <span className="pvb-body">
+              <b>{zh ? '录入你已经去过的地方 · 解锁地图迷雾' : 'Add Places You Have Already Visited'}</b>
+              <span>
+                {zh
+                  ? '手动搜索或批量输入过往旅行足迹，直接驱散迷雾并加盖专属印章'
+                  : 'Search or batch-add past trips to clear fog of war & collect stamps'}
+              </span>
+            </span>
+            <ArrowUpRight size={15} className="pvb-arrow" />
+          </button>
+        )}
+
+        {/* World Collection Atlas */}
         <div className="group-label" style={{ marginTop: 4 }}>
           {zh ? '全球足迹与印章图鉴' : 'World Collection Atlas'}
         </div>
@@ -189,22 +208,22 @@ export default function Passport({
             </button>
           </div>
 
-          {/* Card 3: Large & Medium Airports */}
+          {/* Card 3: Major Civil Commercial Airports */}
           <div className="atlas-card">
             <div className="atlas-banner airports">
-              <span className="atlas-banner-badge">{zh ? '航空飞行志' : 'Flight Log'}</span>
+              <span className="atlas-banner-badge">{zh ? '民航飞行志' : 'Civil Flight Log'}</span>
               <Plane size={54} className="atlas-banner-art" />
             </div>
             <div className="atlas-body">
-              <div className="atlas-metric"><span>{zh ? '大型枢纽机场' : 'Large Airports'}</span><b>{stats.largeAirports}</b></div>
-              <div className="atlas-metric"><span>{zh ? '中型区域机场' : 'Medium Airports'}</span><b>{stats.mediumAirports}</b></div>
+              <div className="atlas-metric"><span>{zh ? '大型民用机场' : 'Major Civil Hubs'}</span><b>{stats.totalAirports}</b></div>
               <div className="atlas-metric">
-                <span>{zh ? '图鉴收录' : 'Hub Catalog'}</span>
+                <span>{zh ? '全球枢纽图鉴' : 'World Hub Catalog'}</span>
                 <b>{stats.totalAirports}{airportCatalog.length ? ` / ${airportCatalog.length}` : ''}</b>
               </div>
+              <div className="atlas-metric"><span>{zh ? '通航国家/地区' : 'Hub Nations'}</span><b>{stats.airportCountries}</b></div>
             </div>
             <button className="atlas-cta" onClick={() => onGoToMapLayer('airport')}>
-              <span>{zh ? '前往机场地图' : 'Go to Airports Map'}</span>
+              <span>{zh ? '前往民航机场地图' : 'Go to Airports Map'}</span>
               <ArrowUpRight size={13} />
             </button>
           </div>
@@ -239,11 +258,12 @@ export default function Passport({
 
         {countryFlags.length > 0 && (
           <div style={{ marginBottom: 16 }}>
-            <div className="eyebrow" style={{ marginBottom: 6 }}>{zh ? '已收集国家与地区旗帜' : 'Flags collected'}</div>
+            <h3 className="filter-heading">{zh ? '已收集国家与地区旗帜' : 'Flags collected'}</h3>
             <div className="flag-strip">
-              {countryFlags.map(({ label, code }) => (
+              {countryFlags.map(({ label, code, rawCountry }) => (
                 <span key={`${code}-${label}`} className="flag-chip">
-                  <span>{flagEmoji(code)}</span>
+                  <CountryFlag code={code} country={rawCountry} width={20} />
+                  {code && <span className="flag-iso">{code}</span>}
                   <span>{label}</span>
                 </span>
               ))}
@@ -252,21 +272,25 @@ export default function Passport({
         )}
 
         {/* Collection switcher: All | UNESCO | Airports */}
-        <div className="interest-row" style={{ marginBottom: 10 }}>
-          <button className={`interest ${collection === 'all' ? 'on' : ''}`} onClick={() => setCollection('all')}>
-            {zh ? `全部印章 (${records.length})` : `All Stamps (${records.length})`}
+        <div className="seg-control" style={{ marginBottom: 14 }}>
+          <button className={collection === 'all' ? 'on' : ''} onClick={() => setCollection('all')}>
+            <span>{zh ? `全部印章 (${records.length})` : `All Stamps (${records.length})`}</span>
           </button>
-          <button className={`interest ${collection === 'unesco' ? 'on' : ''}`} onClick={() => setCollection('unesco')}>
-            <Landmark size={12} style={{ verticalAlign: -1, marginRight: 4 }} />
-            {zh
-              ? `世界遗产 (${stats.unescoSites}/${unescoCatalog.length || stats.unescoSites})`
-              : `UNESCO (${stats.unescoSites}/{unescoCatalog.length || stats.unescoSites})`}
+          <button className={collection === 'unesco' ? 'on' : ''} onClick={() => setCollection('unesco')}>
+            <Landmark size={13} />
+            <span>
+              {zh
+                ? `世界遗产 (${stats.unescoSites}/${unescoCatalog.length || stats.unescoSites})`
+                : `UNESCO (${stats.unescoSites}/${unescoCatalog.length || stats.unescoSites})`}
+            </span>
           </button>
-          <button className={`interest ${collection === 'airport' ? 'on' : ''}`} onClick={() => setCollection('airport')}>
-            <Plane size={12} style={{ verticalAlign: -1, marginRight: 4 }} />
-            {zh
-              ? `全球机场 (${stats.totalAirports}/${airportCatalog.length || stats.totalAirports})`
-              : `Airports (${stats.totalAirports}/{airportCatalog.length || stats.totalAirports})`}
+          <button className={collection === 'airport' ? 'on' : ''} onClick={() => setCollection('airport')}>
+            <Plane size={13} />
+            <span>
+              {zh
+                ? `全球机场 (${stats.totalAirports}/${airportCatalog.length || stats.totalAirports})`
+                : `Airports (${stats.totalAirports}/${airportCatalog.length || stats.totalAirports})`}
+            </span>
           </button>
         </div>
 
@@ -296,62 +320,84 @@ export default function Passport({
                     ? '点击下方国际枢纽机场，或前往机场地图收集你的第一枚 IATA 航空印章。'
                     : 'Tap any hub airport below or open the Airports Map to earn your first IATA flight stamp.'
                   : zh
-                    ? '在全球任意地点完成主线探索挑战，即可触发 3D 压印动画将专属印章收入护照。'
-                    : 'Unlock a location anywhere in the world and its 3D stamp is pressed into your passport.'}
+                    ? '在全球任意地点完成主线探索挑战，或直接录入你已去过的地方，即可将专属印章收入护照。'
+                    : 'Unlock a location on the map or log places you have already visited to press stamps into your passport.'}
             </p>
+            {onOpenVisited && (
+              <button type="button" className="btn btn-gold btn-sm" style={{ marginTop: 12 }} onClick={onOpenVisited}>
+                <Sparkles size={13} />
+                <span>{zh ? '手动录入已去过的地方' : 'Log Visited Places'}</span>
+              </button>
+            )}
           </div>
         ) : (
           <>
-            <div className="interest-row">
+            <div className="seg-control" style={{ marginBottom: 14 }}>
               {(['country', 'city', 'category', 'date'] as GroupBy[]).map((g) => (
-                <button key={g} className={`interest ${groupBy === g ? 'on' : ''}`} onClick={() => setGroupBy(g)}>
-                  {zh ? GROUP_LABELS_ZH[g] : GROUP_LABELS_EN[g]}
+                <button key={g} className={groupBy === g ? 'on' : ''} onClick={() => setGroupBy(g)}>
+                  <span>{zh ? GROUP_LABELS_ZH[g] : GROUP_LABELS_EN[g]}</span>
                 </button>
               ))}
             </div>
 
-            {groups.map(([label, rs]) => (
-              <div key={label}>
-                <div className="group-label">{label} ({rs.length})</div>
-                <div className="stamp-grid">
-                  {rs.map((r) => {
-                    const geo = resolvePlaceGeo(r);
-                    const dispName = placeName(r);
-                    const dispCity = placeCity({ ...r, city: geo.city });
-                    const dispCountry = placeCountry({ ...r, country: geo.country, countryCode: geo.countryCode });
-                    return (
-                      <button
-                        key={r.placeId}
-                        className="stamp-cell collected"
-                        onClick={() => setOpen(r.placeId)}
-                        title={`${dispName} — ${dispCity}, ${dispCountry}`}
-                      >
-                        <Stamp
-                          placeId={r.placeId}
-                          category={r.category}
-                          name={dispName}
-                          countryCode={r.countryCode}
-                          iata={r.iata}
-                          unescoRef={r.unescoRef}
-                          size={92}
-                          date={r.unlockedAt}
-                        />
-                        <span className="stamp-caption">
-                          <b>{r.iata ? `${r.iata} · ${dispCity || dispName}` : dispName}</b>
-                          <i>
-                            {r.unescoRef
-                              ? zh
-                                ? `世遗 #${r.unescoRef} · ${dispCity}`
-                                : `UNESCO #${r.unescoRef} · ${dispCity}`
-                              : dispCity}
-                          </i>
-                        </span>
-                      </button>
-                    );
-                  })}
+            {groups.map(([label, rs]) => {
+              const firstGeo = rs[0] ? resolvePlaceGeo(rs[0]) : null;
+              const groupIso =
+                groupBy === 'country' && rs[0]
+                  ? resolveCountryCode(rs[0].countryCode || firstGeo?.countryCode, rs[0].country || firstGeo?.country)
+                  : '';
+              return (
+                <div key={label}>
+                  <div className="group-label">
+                    {groupBy === 'country' && rs[0] && (
+                      <CountryFlag code={groupIso} country={rs[0].country || firstGeo?.country} width={18} />
+                    )}
+                    <span>{label} ({rs.length})</span>
+                  </div>
+                  <div className="stamp-grid">
+                    {rs.map((r) => {
+                      const geo = resolvePlaceGeo(r);
+                      const dispName = placeName(r);
+                      const dispCity = placeCity({ ...r, city: geo.city });
+                      const dispCountry = placeCountry({ ...r, country: geo.country, countryCode: geo.countryCode });
+                      return (
+                        <button
+                          key={r.placeId}
+                          className="stamp-cell collected"
+                          onClick={() => setOpen(r.placeId)}
+                          title={`${dispName} · ${dispCity}, ${dispCountry}`}
+                        >
+                          <Stamp
+                            placeId={r.placeId}
+                            category={r.category}
+                            name={dispName}
+                            nameZh={r.nameZh}
+                            city={r.city || geo.city}
+                            countryCode={resolveCountryCode(r.countryCode || geo.countryCode, r.country || geo.country)}
+                            iata={r.iata}
+                            unescoRef={r.unescoRef}
+                            lat={r.lat}
+                            lng={r.lng}
+                            size={96}
+                            date={r.unlockedAt}
+                          />
+                          <span className="stamp-caption">
+                            <b>{r.iata ? `${r.iata} · ${dispCity || dispName}` : dispName}</b>
+                            <i>
+                              {r.unescoRef
+                                ? zh
+                                  ? `世遗 #${r.unescoRef} · ${dispCity}`
+                                  : `UNESCO #${r.unescoRef} · ${dispCity}`
+                                : dispCity}
+                            </i>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </>
         )}
 
@@ -378,9 +424,11 @@ export default function Passport({
                   .join(zh ? ' · ' : ', ');
                 return (
                   <button key={s.placeId} className="stamp-cell locked" onClick={() => onStart(s)}>
-                    {s.iata ? <Plane size={15} /> : s.unescoRef ? <Landmark size={15} /> : <Lock size={15} />}
+                    <span style={{ opacity: 0.72, filter: 'saturate(0.75)' }}>
+                      <PlaceQIcon place={s} size={28} />
+                    </span>
                     <span>{s.iata ? `${s.iata} · ${dispName}` : dispName}</span>
-                    {sub && <i style={{ fontSize: 9.5, opacity: 0.78, fontStyle: 'normal' }}>{sub}</i>}
+                    {sub && <i style={{ fontSize: 12, opacity: 0.78, fontStyle: 'normal' }}>{sub}</i>}
                   </button>
                 );
               })}

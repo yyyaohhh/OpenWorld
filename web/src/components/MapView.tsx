@@ -6,6 +6,7 @@ import { metres, metresPerPixel, project, unproject } from '../lib/geo';
 import { punchFogRegions, regionsFromRecords } from '../lib/fog';
 import { loadGoogleMaps, MAP_STYLE, MAP_STYLE_LIGHT } from '../lib/maps';
 import { drawTiles, TILE_ATTRIBUTION, TILE_ATTRIBUTION_URL } from '../lib/tiles';
+import { getMapPinSprite, resolvePlaceIconKind } from '../lib/mapIcons';
 import { useI18n } from '../i18n';
 
 type Props = {
@@ -32,7 +33,7 @@ type Props = {
 type Cam = { centre: LatLng; zoom: number };
 type MarkerKind = 'unknown' | 'active' | 'explored' | 'mastered';
 
-const HIT_PX = 30;
+const HIT_PX = 38;
 
 export default function MapView({
   mapsKey,
@@ -201,11 +202,17 @@ export default function MapView({
     const host = hostRef.current;
     if (!host) return;
     const c = cam();
-    const mpp = metresPerPixel(c.centre.lat, c.zoom);
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    const clickPx = toPx(ll, c, w, h);
     let best: Place | null = null;
     let bestD = Infinity;
     for (const p of latest.current.places) {
-      const d = metres(ll, p) / mpp;
+      const pt = toPx(p, c, w, h);
+      // Match both the exact coordinate tip (pt.x, pt.y) and the Q-icon medallion face above it (pt.x, pt.y - 18)
+      const dTip = Math.hypot(clickPx.x - pt.x, clickPx.y - pt.y);
+      const dFace = Math.hypot(clickPx.x - pt.x, clickPx.y - (pt.y - 18));
+      const d = Math.min(dTip, dFace);
       if (d < bestD) { bestD = d; best = p; }
     }
     if (best && bestD <= HIT_PX) onPick(best);
@@ -301,31 +308,62 @@ export default function MapView({
 
     if (paper) drawPaper(ctx, w, h, c, th);
 
-    /* --- fog of war --- */
+    /* --- fog of war with subtle celestial astrolabe graticule --- */
     ctx.save();
     const grd = ctx.createLinearGradient(0, 0, 0, h);
     if (th === 'light') {
-      grd.addColorStop(0, 'rgba(232, 223, 204, 0.80)');
-      grd.addColorStop(1, 'rgba(216, 206, 184, 0.76)');
+      grd.addColorStop(0, 'rgba(218, 228, 238, 0.80)');
+      grd.addColorStop(1, 'rgba(205, 218, 232, 0.76)');
     } else {
-      grd.addColorStop(0, 'rgba(5,9,15,0.84)');
-      grd.addColorStop(1, 'rgba(7,13,21,0.78)');
+      grd.addColorStop(0, 'rgba(4, 13, 22, 0.85)');
+      grd.addColorStop(1, 'rgba(7, 20, 32, 0.79)');
     }
     ctx.fillStyle = grd;
     ctx.fillRect(0, 0, w, h);
+
+    // Subtle cartographic graticule & astrolabe ring etched into the fog
+    ctx.strokeStyle = th === 'light' ? 'rgba(30, 58, 90, 0.065)' : 'rgba(120, 190, 225, 0.055)';
+    ctx.lineWidth = 1;
+    const step = 110;
+    const ox = ((-project(c.centre).x * (2 ** c.zoom)) % step + step) % step;
+    const oy = ((-project(c.centre).y * (2 ** c.zoom)) % step + step) % step;
+    ctx.beginPath();
+    for (let gx = ox; gx < w; gx += step) {
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, h);
+    }
+    for (let gy = oy; gy < h; gy += step) {
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+    }
+    ctx.stroke();
     ctx.restore();
 
     const fogRegions = regionsFromRecords(rec, R);
     punchFogRegions(ctx, fogRegions, { w, h, mpp, projectPx: P, reveal: rv, now: t });
 
-    /* --- 4-state markers: unknown -> active -> explored -> mastered --- */
+    /* --- 4-state Q-version markers: unknown -> active -> explored -> mastered --- */
+    const rankOf = (k: MarkerKind) => (k === 'mastered' ? 3 : k === 'explored' ? 2 : k === 'active' ? 1 : 0);
+    const visibleItems: Array<{ p: Place; x: number; y: number; kind: MarkerKind }> = [];
     for (const p of pl) {
       const { x, y } = P(p);
-      if (x < -40 || x > w + 40 || y < -40 || y > h + 40) continue;
+      if (x < -56 || x > w + 56 || y < -64 || y > h + 56) continue;
       const r = rec[p.placeId];
       const active = act.includes(p.placeId);
       const kind: MarkerKind = r ? (r.mastered ? 'mastered' : 'explored') : active ? 'active' : 'unknown';
-      marker(ctx, x, y, kind, t, p, c.zoom);
+      visibleItems.push({ p, x, y, kind });
+    }
+    // Paint unknown first, active/explored/mastered on top
+    visibleItems.sort((a, b) => rankOf(a.kind) - rankOf(b.kind));
+    for (const it of visibleItems) {
+      marker(ctx, it.x, it.y, it.kind, t, it.p, c.zoom);
+    }
+
+    // Draw non-overlapping labels in priority order (highest rank first)
+    const placedBoxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+    const byPriority = [...visibleItems].sort((a, b) => rankOf(b.kind) - rankOf(a.kind));
+    for (const it of byPriority) {
+      markerLabel(ctx, it.x, it.y, it.kind, it.p, c.zoom, placedBoxes);
     }
 
     /* --- the player --- */
@@ -352,174 +390,125 @@ export default function MapView({
   }
 
   function marker(ctx: CanvasRenderingContext2D, x: number, y: number, kind: MarkerKind, t: number, p: Place, zoom: number) {
+    const dark = latest.current.theme !== 'light';
+    const iconKind = resolvePlaceIconKind(p);
+    const baseW = zoom < 6 ? 32 : kind === 'unknown' ? 38 : 43;
+    const pw = baseW;
+    const ph = Math.round(pw * (64 / 56));
+    const drawX = x - pw / 2;
+    const drawY = y - ph * 0.9;
+    const faceCy = drawY + ph * 0.42;
+
+    ctx.save();
+    if (kind === 'active' || kind === 'mastered') {
+      const pulse = (Math.sin(t / 480) + 1) / 2;
+      ctx.beginPath();
+      ctx.arc(x, faceCy, pw * 0.44 + pulse * 5, 0, Math.PI * 2);
+      ctx.strokeStyle =
+        kind === 'mastered'
+          ? `rgba(240,208,137,${0.6 - pulse * 0.34})`
+          : `rgba(229,177,67,${0.55 - pulse * 0.32})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    const sprite = getMapPinSprite(iconKind, kind, dark);
+    if (sprite.complete && sprite.naturalWidth > 0) {
+      ctx.drawImage(sprite, drawX, drawY, pw, ph);
+    } else {
+      ctx.beginPath();
+      ctx.arc(x, faceCy, pw * 0.36, 0, Math.PI * 2);
+      ctx.fillStyle = dark ? '#182433' : '#fbf7ee';
+      ctx.fill();
+      ctx.strokeStyle = '#d9b35c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function markerLabel(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    kind: MarkerKind,
+    p: Place,
+    zoom: number,
+    placedBoxes: Array<{ x1: number; y1: number; x2: number; y2: number }>
+  ) {
     const isAirport = p.category === 'airport' || Boolean(p.iata);
     const isUnesco = Boolean(p.unescoRef);
-    const r = kind === 'unknown' ? (isAirport || isUnesco ? 14 : 13) : 15;
     const dark = latest.current.theme !== 'light';
     const layerMode = latest.current.mapFilter;
-    ctx.save();
-
-    if (kind === 'active' || kind === 'mastered') {
-      const pulse = (Math.sin(t / 460) + 1) / 2;
-      ctx.beginPath();
-      ctx.arc(x, y, r + 4 + pulse * 5, 0, Math.PI * 2);
-      ctx.strokeStyle = kind === 'mastered'
-        ? `rgba(240,208,137,${0.55 - pulse * 0.3})`
-        : `rgba(217,179,92,${0.48 - pulse * 0.28})`;
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-    }
-
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle =
-      kind === 'mastered' ? 'rgba(217,179,92,0.97)'
-      : kind === 'explored' ? (dark ? 'rgba(79,138,87,0.96)' : 'rgba(61,111,69,0.95)')
-      : isAirport ? (dark ? 'rgba(16,38,62,0.94)' : 'rgba(236,246,255,0.96)')
-      : isUnesco ? (dark ? 'rgba(40,30,14,0.94)' : 'rgba(255,249,232,0.96)')
-      : dark ? (kind === 'active' ? 'rgba(26,36,50,0.95)' : 'rgba(22,33,47,0.9)')
-      : (kind === 'active' ? 'rgba(255,252,244,0.97)' : 'rgba(250,246,236,0.92)');
-    ctx.fill();
-
-    ctx.lineWidth = isAirport || isUnesco ? 1.8 : 1.6;
-    ctx.strokeStyle =
-      kind === 'mastered' ? (dark ? '#f0d089' : '#8a6414')
-      : kind === 'explored' ? (dark ? '#93c898' : '#2a5230')
-      : kind === 'active' ? '#b8902f'
-      : isAirport ? (dark ? '#6bb8f4' : '#256ba8')
-      : isUnesco ? (dark ? '#e6c160' : '#9a7016')
-      : dark ? 'rgba(109,128,150,0.82)' : 'rgba(132,116,86,0.78)';
-    if (kind === 'unknown' && !isAirport && !isUnesco) ctx.setLineDash([3, 3]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.font = `700 ${kind === 'unknown' ? 14 : 15}px 'Lora', Georgia, serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    if (kind === 'mastered') {
-      ctx.fillStyle = '#1a1405';
-      star(ctx, x, y, 7.8, 3.5);
-    } else if (kind === 'explored') {
-      ctx.strokeStyle = '#f6fbf6';
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x - 4.5, y + 0.3);
-      ctx.lineTo(x - 1.2, y + 3.6);
-      ctx.lineTo(x + 5, y - 3.4);
-      ctx.stroke();
-    } else if (kind === 'active') {
-      ctx.fillStyle = dark ? '#f0d089' : '#8a6414';
-      ctx.fillText('!', x, y + 1);
-    } else if (isAirport) {
-      // Crisp vector jet silhouette
-      ctx.fillStyle = dark ? '#9ed2ff' : '#1e5b94';
-      planeGlyph(ctx, x, y);
-    } else if (isUnesco) {
-      // Crisp vector classical UNESCO temple pediment
-      ctx.strokeStyle = dark ? '#f0d089' : '#8a6414';
-      templeGlyph(ctx, x, y);
-    } else {
-      ctx.fillStyle = dark ? 'rgba(147,164,184,0.95)' : 'rgba(120,104,76,0.95)';
-      ctx.fillText('?', x, y + 1);
-    }
 
     const showLabel =
-      (kind !== 'unknown' && zoom >= 13) ||
+      (kind !== 'unknown' && zoom >= 12.5) ||
       (layerMode !== 'all' && zoom >= 2.5) ||
-      ((isAirport || isUnesco) && zoom >= 11);
+      ((isAirport || isUnesco) && zoom >= 10) ||
+      (kind === 'unknown' && zoom >= 14.3);
 
-    if (showLabel) {
-      ctx.font = "600 11px 'Plus Jakarta Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif";
-      const pName = latest.current.placeName(p);
-      const pCity = latest.current.placeCity(p);
-      const rawName = p.iata ? `${p.iata} · ${pCity || pName}` : pName;
-      const maxLen = latest.current.zh ? 16 : 26;
-      const label = rawName.length > maxLen ? `${rawName.slice(0, maxLen - 1)}…` : rawName;
-      const wd = ctx.measureText(label).width;
-      ctx.fillStyle = dark ? 'rgba(7,12,19,0.86)' : 'rgba(255,252,245,0.94)';
-      ctx.beginPath();
-      ctx.roundRect(x - wd / 2 - 6, y + r + 5, wd + 12, 18, 9);
-      ctx.fill();
-      ctx.fillStyle =
-        kind === 'mastered' ? (dark ? '#f0d089' : '#7a560b')
-        : kind === 'explored' ? (dark ? '#9ed2a3' : '#2f5b36')
-        : isAirport ? (dark ? '#9ed2ff' : '#1e5b94')
-        : isUnesco ? (dark ? '#f0d089' : '#7a560b')
-        : dark ? '#cfdae7' : '#3a3326';
-      ctx.fillText(label, x, y + r + 14.5);
-    }
-    ctx.restore();
-  }
+    if (!showLabel) return;
 
-  function planeGlyph(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
     ctx.save();
-    ctx.translate(cx, cy);
-    ctx.beginPath();
-    ctx.moveTo(0, -6.5);
-    ctx.lineTo(1.4, -1.8);
-    ctx.lineTo(6.5, 1.2);
-    ctx.lineTo(6.5, 2.7);
-    ctx.lineTo(1.3, 1.1);
-    ctx.lineTo(1.1, 4.5);
-    ctx.lineTo(3.2, 5.9);
-    ctx.lineTo(3.2, 6.9);
-    ctx.lineTo(0, 6.0);
-    ctx.lineTo(-3.2, 6.9);
-    ctx.lineTo(-3.2, 5.9);
-    ctx.lineTo(-1.1, 4.5);
-    ctx.lineTo(-1.3, 1.1);
-    ctx.lineTo(-6.5, 2.7);
-    ctx.lineTo(-6.5, 1.2);
-    ctx.lineTo(-1.4, -1.8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
+    ctx.font = "600 11.5px 'Plus Jakarta Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const pName = latest.current.placeName(p);
+    const pCity = latest.current.placeCity(p);
+    const rawName = p.iata ? `${p.iata} · ${pName}` : pName || pCity;
+    const maxLen = latest.current.zh ? 15 : 25;
+    const label = rawName.length > maxLen ? `${rawName.slice(0, maxLen - 1)}…` : rawName;
+    const wd = ctx.measureText(label).width;
+    const boxW = wd + 14;
+    const boxH = 19;
+    const boxX = x - boxW / 2;
+    const boxY = y + 3;
+    const candidate = { x1: boxX - 3, y1: boxY - 2, x2: boxX + boxW + 3, y2: boxY + boxH + 2 };
 
-  function templeGlyph(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
-    ctx.save();
-    ctx.lineWidth = 1.35;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx - 6, cy - 2);
-    ctx.lineTo(cx, cy - 5.8);
-    ctx.lineTo(cx + 6, cy - 2);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx - 4.5, cy - 2);
-    ctx.lineTo(cx - 4.5, cy + 4.2);
-    ctx.moveTo(cx - 1.5, cy - 2);
-    ctx.lineTo(cx - 1.5, cy + 4.2);
-    ctx.moveTo(cx + 1.5, cy - 2);
-    ctx.lineTo(cx + 1.5, cy + 4.2);
-    ctx.moveTo(cx + 4.5, cy - 2);
-    ctx.lineTo(cx + 4.5, cy + 4.2);
-    ctx.moveTo(cx - 6, cy + 4.6);
-    ctx.lineTo(cx + 6, cy + 4.6);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function star(ctx: CanvasRenderingContext2D, cx: number, cy: number, outer: number, inner: number) {
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const rr = i % 2 ? inner : outer;
-      const a = (Math.PI / 5) * i - Math.PI / 2;
-      const px = cx + Math.cos(a) * rr;
-      const py = cy + Math.sin(a) * rr;
-      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    const collides = placedBoxes.some(
+      (b) => !(candidate.x2 < b.x1 || candidate.x1 > b.x2 || candidate.y2 < b.y1 || candidate.y1 > b.y2)
+    );
+    if (collides) {
+      ctx.restore();
+      return;
     }
-    ctx.closePath();
+    placedBoxes.push(candidate);
+
+    ctx.fillStyle = dark ? 'rgba(9,15,24,0.90)' : 'rgba(255,252,246,0.95)';
+    ctx.strokeStyle = dark ? 'rgba(217,179,92,0.28)' : 'rgba(120,100,64,0.24)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, 9.5);
     ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle =
+      kind === 'mastered'
+        ? dark
+          ? '#f0d089'
+          : '#7a560b'
+        : kind === 'explored'
+          ? dark
+            ? '#9ed2a3'
+            : '#285730'
+          : isAirport
+            ? dark
+              ? '#9ed2ff'
+              : '#1b558a'
+            : isUnesco
+              ? dark
+                ? '#f0d089'
+                : '#7a560b'
+              : dark
+                ? '#e2eaf3'
+                : '#2f291e';
+    ctx.fillText(label, x, boxY + boxH / 2 + 0.5);
+    ctx.restore();
   }
 
   function drawPaper(ctx: CanvasRenderingContext2D, w: number, h: number, c: Cam, th: 'dark' | 'light') {
     ctx.save();
-    ctx.fillStyle = th === 'light' ? '#efe8d8' : '#101a26';
+    ctx.fillStyle = th === 'light' ? '#eaf0f6' : '#091826';
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
     drawTiles(ctx, { w, h, zoom: c.zoom, centreWorld: project(c.centre), theme: th, onLoad: () => {} });
@@ -549,8 +538,10 @@ export default function MapView({
       </div>
       {paper && (
         <div className="map-credit">
-          <span className="eyebrow"><MapIcon size={12} /> {zh ? '纸质海图' : 'paper map'}</span>
-          <a href={TILE_ATTRIBUTION_URL} target="_blank" rel="noreferrer noopener">{TILE_ATTRIBUTION}</a>
+          <a href={TILE_ATTRIBUTION_URL} target="_blank" rel="noreferrer noopener">
+            <MapIcon size={11} style={{ verticalAlign: -1, marginRight: 4 }} />
+            {TILE_ATTRIBUTION}
+          </a>
         </div>
       )}
     </div>

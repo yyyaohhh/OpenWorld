@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookMarked, CheckCircle2, Compass, Crosshair, Globe2, Landmark, Loader2, MapPin, Moon, Navigation, Plane, Radar, ScrollText, Search, Sparkles, Sun, Trophy, TriangleAlert, X,
+  BookMarked, CheckCircle2, Compass, Crosshair, Globe2, Landmark, Loader2, MapPinned, Moon, Navigation, Plane, Radar, ScrollText, Search, Sparkles, Sun, Trash2, Trophy, TriangleAlert, X,
 } from 'lucide-react';
 
 import type { Config, LatLng, Mode, Place, QuestBundle, Record_, Save, Task } from './types';
 import { COMPLETION_BONUS, PERSONAL_XP } from './constants';
 import * as api from './api';
 import {
-  addTask, allDone, doneCount, editTask, load, makeRecord, payOut, removeTask, requiredDone, requiredTasks, resetMode,
+  addTask, allDone, doneCount, editTask, load, makeRecord, makeVisitedRecord, payOut, removeTask, requiredDone, requiredTasks, resetMode,
   resolvePlaceGeo, save as persist, setTask, type Store,
 } from './store';
 import { metres } from './lib/geo';
 import { thumbnail } from './lib/media';
 import { levelOf } from './lib/levels';
 import { LangSwitch, useI18n } from './i18n';
+import { PlaceQIcon } from './lib/mapIcons';
+import CountryFlag, { resolveCountryCode } from './components/CountryFlag';
 import MapView from './components/MapView';
 import QuestSheet from './components/QuestSheet';
 import Passport from './components/Passport';
@@ -21,6 +23,7 @@ import Discover from './components/Discover';
 import Splash from './components/Splash';
 import Stamp from './components/Stamp';
 import StampPress3D from './components/StampPress3D';
+import VisitedModal, { type VisitedUnlockOptions } from './components/VisitedModal';
 
 type Tab = 'world' | 'quests' | 'passport' | 'discover';
 type MapLayer = 'all' | 'unesco' | 'airport';
@@ -83,7 +86,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f2ece0' : '#0a1018');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#eef2f6' : '#06121c');
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
@@ -109,6 +112,7 @@ export default function App() {
   const [searchQ, setSearchQ] = useState('');
   const [searchBusy, setSearchBusy] = useState(false);
   const [searchHits, setSearchHits] = useState<Place[] | null>(null);
+  const [visitedOpen, setVisitedOpen] = useState(false);
 
   const [toasts, setToasts] = useState<Toast[]>([]);
   const lastFetch = useRef<{ ll: LatLng; lang: string } | null>(null);
@@ -198,8 +202,8 @@ export default function App() {
               ? `在此区域发现了 ${r.places.length} 处${filter === 'airport' ? '机场坐标' : '探索地点'}`
               : `Discovered ${r.places.length} ${filter === 'airport' ? 'airports' : 'places'} in this area`
             : zh
-              ? '这片区域暂未发现地标 —— 试试放大到城镇或公园区域'
-              : 'No landmarks found right here — try zooming into a town or park'
+              ? '这片区域暂未发现地标，试试放大到城镇或公园区域'
+              : 'No landmarks found right here. Try zooming into a town or park'
         );
       } catch {
         note(zh ? '扫描该区域失败' : 'Could not scan this area', true);
@@ -238,6 +242,9 @@ export default function App() {
       const prev = byId.get(p.placeId);
       byId.set(p.placeId, prev ? { ...prev, ...p, nameZh: p.nameZh || prev.nameZh, cityZh: p.cityZh || prev.cityZh, countryZh: p.countryZh || prev.countryZh } : p);
     }
+    for (const b of Object.values(save.active)) {
+      if (b?.place && !byId.has(b.place.placeId)) byId.set(b.place.placeId, b.place);
+    }
     for (const r of Object.values(save.records)) {
       const prev = byId.get(r.placeId);
       byId.set(r.placeId, {
@@ -264,7 +271,7 @@ export default function App() {
       });
     }
     return [...byId.values()];
-  }, [mode, places, config?.demoLocations, config?.worldDemoLocations, config?.unescoLocations, config?.airportLocations, save.records]);
+  }, [mode, places, config?.demoLocations, config?.worldDemoLocations, config?.unescoLocations, config?.airportLocations, save.active, save.records]);
 
   const visibleMapPlaces = useMemo(() => {
     if (mapFilter === 'unesco') return mapPlaces.filter((p) => Boolean(p.unescoRef));
@@ -295,7 +302,7 @@ export default function App() {
           fresh,
           lang
         );
-        const merged = !fresh && cached ? mergeQuestProgress(out, cached) : out;
+        const merged = { ...(!fresh && cached ? mergeQuestProgress(out, cached) : out), place };
         setBundle(merged);
         mutate((s) => ({ ...s, active: { ...s.active, [place.placeId]: merged } }));
       } catch (e) {
@@ -321,7 +328,7 @@ export default function App() {
       )
       .then((out) => {
         if (cancelled) return;
-        const merged = mergeQuestProgress(out, bundle);
+        const merged = { ...mergeQuestProgress(out, bundle), place: selected };
         setBundle(merged);
         mutate((s) => ({ ...s, active: { ...s.active, [selected.placeId]: merged } }));
       })
@@ -333,10 +340,52 @@ export default function App() {
 
   const patchBundle = useCallback(
     (next: QuestBundle) => {
-      setBundle(next);
-      if (selected) mutate((s) => ({ ...s, active: { ...s.active, [selected.placeId]: next } }));
+      const withPlace = selected ? { ...next, place: selected } : next;
+      setBundle(withPlace);
+      if (selected) mutate((s) => ({ ...s, active: { ...s.active, [selected.placeId]: withPlace } }));
     },
     [selected, mutate]
+  );
+
+  const removeQuest = useCallback(
+    (placeId: string, label?: string) => {
+      delete pendingPhotos.current[placeId];
+      mutate((s) => {
+        const nextActive = { ...s.active };
+        delete nextActive[placeId];
+        return { ...s, active: nextActive };
+      });
+      if (selected?.placeId === placeId) {
+        setSelected(null);
+        setBundle(null);
+        setQuestError(null);
+      }
+      note(
+        zh
+          ? `已移除探索任务${label ? `「${label}」` : ''}`
+          : `Removed exploration quest${label ? `: ${label}` : ''}`
+      );
+    },
+    [mutate, selected?.placeId, note, zh]
+  );
+
+  const clearActiveQuests = useCallback(
+    () => {
+      mutate((s) => {
+        const kept: Save['active'] = {};
+        for (const [id, b] of Object.entries(s.active)) {
+          if (s.records[id]) kept[id] = b;
+        }
+        return { ...s, active: kept };
+      });
+      if (selected && !save.records[selected.placeId]) {
+        setSelected(null);
+        setBundle(null);
+        setQuestError(null);
+      }
+      note(zh ? '已清空全部进行中的探索任务' : 'Cleared all active quests');
+    },
+    [mutate, selected, save.records, note, zh]
   );
 
   /* ---------------- task completion ---------------- */
@@ -387,6 +436,69 @@ export default function App() {
     setSelected(null);
     setBundle(null);
   }, [bundle, selected, mode, save.records, effectiveRadiusM, mutate]);
+
+  /* ---------------- manual unlock of already-visited places ---------------- */
+  const unlockVisitedPlaces = useCallback(
+    (list: Place[], opts: VisitedUnlockOptions) => {
+      if (!list.length) return;
+      const activeMode: Mode = mode ?? 'demo';
+      mergePlaces(list);
+
+      let latestRecord: Record_ | null = null;
+      const builtRecords: Record<string, Record_> = {};
+
+      for (const p of list) {
+        const rec = makeVisitedRecord(p, {
+          mode: activeMode,
+          lang,
+          visitedAt: opts.visitedAt,
+          unlockRadiusM: opts.unlockRadiusM,
+          note: opts.note,
+          existing: save.records[p.placeId],
+        });
+        builtRecords[p.placeId] = rec;
+        latestRecord = rec;
+      }
+
+      mutate((s) => {
+        let nextSave = s;
+        const mergedRecords = { ...s.records };
+        for (const p of list) {
+          const alreadyCompleted = nextSave.awarded.includes(`${p.placeId}:__complete`);
+          if (!alreadyCompleted) {
+            nextSave = payOut(nextSave, p.placeId, '__visited', COMPLETION_BONUS).save;
+          }
+          mergedRecords[p.placeId] = builtRecords[p.placeId];
+        }
+        return { ...nextSave, records: mergedRecords };
+      });
+
+      setVisitedOpen(false);
+      setSearchOpen(false);
+      setTab('world');
+
+      const last = list[list.length - 1];
+      const zoom = opts.unlockRadiusM >= 2000 ? 12.2 : opts.unlockRadiusM >= 800 ? 13.6 : 15.2;
+      setFocusTarget((prev) => ({
+        centre: { lat: last.lat, lng: last.lng },
+        zoom,
+        token: (prev?.token || 0) + 1,
+      }));
+      setReveal({ placeId: last.placeId, at: performance.now() });
+      if (latestRecord) setVeil(latestRecord);
+
+      note(
+        list.length === 1
+          ? zh
+            ? `已点亮「${placeName(last)}」并驱散周边迷雾！`
+            : `Unlocked "${placeName(last)}" and cleared surrounding fog!`
+          : zh
+            ? `已点亮 ${list.length} 处过往足迹并驱散迷雾！`
+            : `Unlocked ${list.length} visited places & cleared fog!`
+      );
+    },
+    [mode, lang, save.records, mergePlaces, mutate, note, zh, placeName]
+  );
 
   /* ---------------- mode & global teleport ---------------- */
   const chooseDemo = (place: Place) => {
@@ -543,15 +655,15 @@ export default function App() {
 
             <div className="hud">
               <div className="crest">
-                <span className="crest-mark"><Compass size={15} /></span>
-                <span>
+                <span className="crest-mark"><Compass size={16} /></span>
+                <span className="crest-copy">
                   <span className="crest-name">{zh ? '未知之地' : 'Terra Incognita'}</span>
-                  <span className="crest-sub" style={{ display: 'block' }}>
-                    {mode === 'demo' ? (zh ? '全球模拟模式' : 'world demo') : zh ? '实时 GPS' : 'live GPS'}
+                  <span className="crest-sub">
+                    {mode === 'demo' ? (zh ? '模拟漫游' : 'Simulated') : zh ? '实时定位' : 'Live GPS'}
                     {countriesCount > 0
                       ? zh
-                        ? ` · ${countriesCount} 个国家`
-                        : ` · ${countriesCount} ${countriesCount === 1 ? 'country' : 'countries'}`
+                        ? ` · ${countriesCount} 国`
+                        : ` · ${countriesCount} ${countriesCount === 1 ? 'nation' : 'nations'}`
                       : ''}
                   </span>
                 </span>
@@ -569,8 +681,8 @@ export default function App() {
               <button
                 className="tool theme-switch"
                 onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-                aria-label={theme === 'dark' ? (zh ? '切换白昼主题' : 'Switch to daylight') : zh ? '切换暗夜主题' : 'Switch to night'}
-                title={theme === 'dark' ? (zh ? '白昼纸图' : 'Daylight') : zh ? '夜航暗图' : 'Night'}
+                aria-label={theme === 'dark' ? (zh ? '切换极昼石白主题' : 'Switch to mineral light') : zh ? '切换深海星盘主题' : 'Switch to pelagic night'}
+                title={theme === 'dark' ? (zh ? '极昼石白' : 'Mineral light') : zh ? '深海星盘' : 'Pelagic night'}
               >
                 {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
               </button>
@@ -580,7 +692,6 @@ export default function App() {
                   <span className="xp-num">{save.xp} XP</span>
                 </div>
                 <div className="bar"><i style={{ width: `${lv.progress * 100}%` }} /></div>
-                <span className="eyebrow" style={{ fontSize: 9 }}>{lv.title}</span>
               </div>
             </div>
 
@@ -610,7 +721,12 @@ export default function App() {
                       </div>
                     ) : (
                       searchHits.slice(0, 6).map((hit) => {
-                        const loc = [placeCity(hit), placeCountry(hit)].filter(Boolean).join(zh ? ' · ' : ', ') || hit.address;
+                        const geo = resolvePlaceGeo(hit);
+                        const iso = resolveCountryCode(hit.countryCode || geo.countryCode, hit.country || geo.country);
+                        const loc = [placeCity({ ...hit, city: geo.city }), placeCountry({ ...hit, country: geo.country, countryCode: iso })]
+                          .filter((v, i, a) => v && v !== 'Unknown City' && v !== 'Unknown Country' && a.indexOf(v) === i)
+                          .join(zh ? ' · ' : ', ') || hit.address;
+                        const already = Boolean(save.records[hit.placeId]);
                         return (
                           <div key={hit.placeId} className="world-search-item">
                             <button
@@ -622,19 +738,34 @@ export default function App() {
                                 setSearchOpen(false);
                               }}
                             >
-                              <MapPin size={14} style={{ flex: 'none', color: 'var(--gold)' }} />
+                              <PlaceQIcon place={hit} size={28} />
                               <span style={{ minWidth: 0 }}>
-                                <b>{placeName(hit)}</b>
-                                <span>{loc}</span>
+                                <b>{hit.iata ? `${hit.iata} · ${placeName(hit)}` : placeName(hit)}</b>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                  {iso && <CountryFlag code={iso} country={hit.country || geo.country} width={13} />}
+                                  <span>{loc}</span>
+                                </span>
                               </span>
+                            </button>
+                            <button
+                              className={`chip ${already ? 'moss' : 'gold'}`}
+                              onClick={() =>
+                                unlockVisitedPlaces([hit], {
+                                  unlockRadiusM: Math.max(effectiveRadiusM, 500),
+                                  note: '',
+                                })
+                              }
+                              title={zh ? '标记为已经去过并立即驱散迷雾' : 'Mark as already visited & clear fog'}
+                            >
+                              {already ? (zh ? '已去过' : 'Visited') : zh ? '去过·驱雾' : 'Mark Visited'}
                             </button>
                             {mode === 'demo' && (
                               <button
-                                className="chip gold"
+                                className="chip"
                                 onClick={() => chooseDemo(hit)}
                                 title={zh ? '在模拟模式中空降至此' : 'Simulate standing here in Demo Mode'}
                               >
-                                {zh ? '空降至此' : 'Stand here'}
+                                {zh ? '空降' : 'Stand'}
                               </button>
                             )}
                           </div>
@@ -667,6 +798,15 @@ export default function App() {
                   <Plane size={11} /> {zh ? '机场' : 'Airports'}
                 </button>
               </div>
+              <button
+                type="button"
+                className="scan-pill visited-trigger-pill"
+                onClick={() => setVisitedOpen(true)}
+                title={zh ? '手动输入已去过的地方，直接驱散迷雾并盖章' : 'Enter places you have already visited to clear fog'}
+              >
+                <MapPinned size={12} />
+                <span>{zh ? '点亮去过的地方' : 'Log Visited'}</span>
+              </button>
               {mode === 'demo' && (
                 <button className="demo-flag" onClick={() => setSplash(true)}>
                   <TriangleAlert size={10} /> {zh ? '模拟位置 · 切换地标' : 'simulated · switch landmark'}
@@ -719,10 +859,12 @@ export default function App() {
             <div className="pane-inner">
               <div className="pane-head">
                 <div className="pane-head-top">
-                  <span className="eyebrow">{zh ? '探索日志' : 'Field log'}</span>
+                  <h1>{zh ? '探索任务日志' : 'Field Quests'}</h1>
                   <LangSwitch />
                 </div>
-                <h1>{zh ? '探索任务' : 'Quests'}</h1>
+                <p className="muted" style={{ margin: '4px 0 0' }}>
+                  {zh ? '跟进进行中的实地任务，或重温已盖章解锁的探索坐标。' : 'Track active field quests and revisit unlocked coordinates.'}
+                </p>
               </div>
               {activeIds.length === 0 && unlockedCount === 0 && (
                 <div className="empty">
@@ -735,36 +877,69 @@ export default function App() {
                   </p>
                 </div>
               )}
+              {activeIds.length > 0 && (
+                <div className="group-label quest-active-head" style={{ marginTop: 4 }}>
+                  <span>{zh ? `进行中的探索任务 (${activeIds.length})` : `Active quests (${activeIds.length})`}</span>
+                  {activeIds.length >= 2 && (
+                    <button type="button" className="quest-clear-all" onClick={clearActiveQuests}>
+                      <Trash2 size={12} />
+                      <span>{zh ? '全部移除' : 'Remove all'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
               {activeIds.map((id) => {
                 const b = save.active[id];
-                const place = mapPlaces.find((p) => p.placeId === id);
-                if (!b || !place) return null;
+                if (!b) return null;
+                const place = mapPlaces.find((p) => p.placeId === id) || b.place;
                 const req = requiredTasks(b.quest);
-                const loc = [placeCity(place), placeCountry(place)].filter(Boolean).join(zh ? ' · ' : ', ');
+                const loc = place ? [placeCity(place), placeCountry(place)].filter(Boolean).join(zh ? ' · ' : ', ') : '';
+                const dispTitle = place ? placeName(place) : b.quest.title;
                 return (
-                  <button key={id} className="rec" onClick={() => void openPlace(place)}>
-                    <span className="rec-thumb"><Sparkles size={17} /></span>
-                    <span className="rec-body">
-                      <h4>{b.quest.title}</h4>
-                      <span className="rec-hook">{placeName(place)}{loc ? ` · ${loc}` : ''}</span>
-                      <span className="bar" style={{ marginTop: 6 }}>
-                        <i style={{ width: `${(req.filter((t) => t.done).length / Math.max(1, req.length)) * 100}%` }} />
+                  <div key={id} className="rec rec-quest-item">
+                    <button
+                      type="button"
+                      className="rec-quest-main"
+                      disabled={!place}
+                      onClick={() => place && void openPlace(place)}
+                    >
+                      <span className="rec-thumb">
+                        {place ? <PlaceQIcon place={place} size={38} /> : <ScrollText size={22} color="var(--gold)" />}
                       </span>
-                      <span className="rec-foot">
-                        <span>
-                          {zh
-                            ? `必做 ${req.filter((t) => t.done).length}/${req.length}`
-                            : `${req.filter((t) => t.done).length}/${req.length} required`}
+                      <span className="rec-body">
+                        <h4>{b.quest.title}</h4>
+                        <span className="rec-hook">
+                          {place ? `${dispTitle}${loc ? ` · ${loc}` : ''}` : b.quest.intro}
                         </span>
-                        <span>·</span>
-                        <span>
-                          {zh
-                            ? `总进度 ${doneCount(b.quest)}/${b.quest.tasks.length}`
-                            : `${doneCount(b.quest)}/{b.quest.tasks.length} in all`}
+                        <span className="bar" style={{ marginTop: 6 }}>
+                          <i style={{ width: `${(req.filter((t) => t.done).length / Math.max(1, req.length)) * 100}%` }} />
+                        </span>
+                        <span className="rec-foot">
+                          <span>
+                            {zh
+                              ? `必做 ${req.filter((t) => t.done).length}/${req.length}`
+                              : `${req.filter((t) => t.done).length}/${req.length} required`}
+                          </span>
+                          <span>·</span>
+                          <span>
+                            {zh
+                              ? `总进度 ${doneCount(b.quest)}/${b.quest.tasks.length}`
+                              : `${doneCount(b.quest)}/${b.quest.tasks.length} in all`}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                  </button>
+                    </button>
+                    <button
+                      type="button"
+                      className="quest-remove-btn"
+                      onClick={() => removeQuest(id, dispTitle)}
+                      aria-label={zh ? `移除探索任务：${dispTitle}` : `Remove quest: ${dispTitle}`}
+                      title={zh ? '移除此探索任务' : 'Remove this quest'}
+                    >
+                      <Trash2 size={14} />
+                      <span>{zh ? '移除' : 'Remove'}</span>
+                    </button>
+                  </div>
                 );
               })}
 
@@ -789,9 +964,13 @@ export default function App() {
                             placeId={r.placeId}
                             category={r.category}
                             name={placeName(r)}
-                            countryCode={r.countryCode}
+                            nameZh={r.nameZh}
+                            city={r.city || geo.city}
+                            countryCode={resolveCountryCode(r.countryCode || geo.countryCode, r.country || geo.country)}
                             iata={r.iata}
                             unescoRef={r.unescoRef}
+                            lat={r.lat}
+                            lng={r.lng}
                             size={58}
                             date={r.unlockedAt}
                           />
@@ -829,6 +1008,7 @@ export default function App() {
             onChangeRecord={(next) => mutate((s) => ({ ...s, records: { ...s.records, [next.placeId]: next } }))}
             onStart={(p) => { mergePlaces([p]); void openPlace(p); }}
             onGoToMapLayer={(layer) => selectMapLayer(layer, true)}
+            onOpenVisited={() => setVisitedOpen(true)}
             onReplayStamp={(rec) => setReplayStamp(rec)}
             onNote={note}
           />
@@ -878,8 +1058,27 @@ export default function App() {
             }}
             onUnlock={unlock}
             onRegenerate={() => selected && void openPlace(selected, true)}
+            onRemoveQuest={
+              save.active[selected.placeId] && !save.records[selected.placeId]
+                ? () => removeQuest(selected.placeId, placeName(selected))
+                : undefined
+            }
             onClose={() => { setSelected(null); setBundle(null); setQuestError(null); }}
             onNote={note}
+          />
+        )}
+
+        {visitedOpen && (
+          <VisitedModal
+            save={save}
+            demoLocations={config.demoLocations}
+            worldDemoLocations={config.worldDemoLocations}
+            unescoLocations={config.unescoLocations}
+            airportLocations={config.airportLocations}
+            refLat={viewport?.centre.lat ?? centre?.lat}
+            refLng={viewport?.centre.lng ?? centre?.lng}
+            onUnlockPlaces={unlockVisitedPlaces}
+            onClose={() => setVisitedOpen(false)}
           />
         )}
 

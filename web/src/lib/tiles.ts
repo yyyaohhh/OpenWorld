@@ -16,8 +16,8 @@ export const TILE = 256;
 export type TileTheme = 'dark' | 'light';
 
 const FILTER: Record<TileTheme, string> = {
-  dark: 'grayscale(1) brightness(0.86) contrast(1.1) sepia(0.5) hue-rotate(168deg) saturate(1.5)',
-  light: 'grayscale(0.55) brightness(1.04) contrast(0.92) sepia(0.3) saturate(0.85)',
+  dark: 'grayscale(1) brightness(0.84) contrast(1.12) sepia(0.55) hue-rotate(166deg) saturate(1.75)',
+  light: 'grayscale(0.68) brightness(1.06) contrast(0.95) hue-rotate(188deg) saturate(0.88)',
 };
 
 function urlFor(z: number, x: number, y: number) {

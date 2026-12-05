@@ -1,22 +1,28 @@
 import './env.js'; // must be first: other modules read process.env at load time
 import express from 'express';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as ai from './gemini.js';
+import { hasLocalNeuralTts, resolveVoiceProfileKey, synthesizeGentleVoice, warmUpTts } from './tts.js';
 import {
   nearby,
+  nearbyMajorAirports,
   searchPlaces,
   wikiNearby,
   wikiSummary,
   hasPlaces,
   photoUrl,
+  resolvePlaceImageUrl,
+  resolvePlaceSpotPhotos,
   metresBetween,
   categoryOf,
   parseGeo,
   enrichCollections,
 } from './places.js';
+import { MAJOR_CIVIL_AIRPORTS } from './seed/majorAirports.js';
 import {
   DEMO_LOCATIONS,
   WORLD_DEMO_LOCATIONS,
@@ -78,6 +84,19 @@ const asPlace = (b = {}) => {
     blurb: String(b.blurb || '').slice(0, 400),
     lat: Number(b.lat),
     lng: Number(b.lng),
+    photo: b.photo ? String(b.photo).slice(0, 600) : null,
+    placePhotos: Array.isArray(b.placePhotos)
+      ? b.placePhotos
+          .slice(0, 8)
+          .map((ph) => ({
+            name: String(ph?.name || '').slice(0, 600),
+            widthPx: Number(ph?.widthPx) || 0,
+            heightPx: Number(ph?.heightPx) || 0,
+            author: String(ph?.author || '').slice(0, 60),
+            authorUri: String(ph?.authorUri || '').slice(0, 300),
+          }))
+          .filter((ph) => ph.name)
+      : undefined,
     types: Array.isArray(b.types) ? b.types.slice(0, 8).map(String) : [],
   });
 };
@@ -89,6 +108,7 @@ app.get('/api/config', (_req, res) => {
     unlockRadiusM: UNLOCK_RADIUS_M,
     arrivalRadiusM: Math.max(60, Math.round(UNLOCK_RADIUS_M * 0.8)),
     hasGemini: ai.hasGemini(),
+    hasNeuralTts: hasLocalNeuralTts() || ai.hasGemini(),
     hasPlaces: hasPlaces(),
     demoLocations: DEMO_LOCATIONS,
     worldDemoLocations: WORLD_DEMO_LOCATIONS,
@@ -101,22 +121,43 @@ app.get('/api/config', (_req, res) => {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, gemini: ai.hasGemini(), places: hasPlaces() }));
 
-app.post('/api/photo-spots', (req, res) => {
+app.post('/api/photo-spots', async (req, res) => {
   try {
     const place = asPlace(req.body?.place || {});
-    res.json({ photoSpots: buildDefaultPhotoSpots(place) });
+    const photoSpots = buildDefaultPhotoSpots(place);
+    const { spotPhotos, placePhotos } = await resolvePlaceSpotPhotos({ place, spots: photoSpots });
+    res.json({ photoSpots, spotPhotos, placePhotos });
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
+app.post('/api/place-photos', async (req, res) => {
+  try {
+    const place = asPlace(req.body?.place || {});
+    const spots = Array.isArray(req.body?.spots) ? req.body.spots.slice(0, 4) : [];
+    const spotSig = spots.map((s) => String(s?.title || '').slice(0, 40)).join('|');
+    const key = `place-photos:v1:${place.placeId || `${place.name}:${place.lat?.toFixed(3)}`}:${spotSig}`;
+    const cached = cacheGet(key);
+    if (cached) return res.json(cached);
+    const out = await resolvePlaceSpotPhotos({ place, spots });
+    res.json(cacheSet(key, out));
   } catch (e) {
     fail(res, e);
   }
 });
 
 /* ---------- real places, worldwide ---------- */
-async function globalFallbackNearby(lat, lng, radius = 4000, lang = 'en') {
-  const localSeeds = FALLBACK_PLACES.map((p) => ({
-    ...p,
-    distance: Math.round(metresBetween({ lat, lng }, p)),
-    category: p.category || categoryOf(p.types),
-  }))
+async function globalFallbackNearby(lat, lng, radius = 4000, lang = 'en', filter = 'all') {
+  if (filter === 'airport') {
+    return { places: nearbyMajorAirports({ lat, lng, radius: Math.max(radius, 75000) }), source: 'verified-civil-airports' };
+  }
+  const localSeeds = FALLBACK_PLACES.filter((p) => p.category !== 'airport')
+    .map((p) => ({
+      ...p,
+      distance: Math.round(metresBetween({ lat, lng }, p)),
+      category: p.category || categoryOf(p.types),
+    }))
     .filter((p) => p.distance <= Math.max(50000, radius * 4))
     .sort((a, b) => a.distance - b.distance);
 
@@ -139,13 +180,13 @@ app.get('/api/places/nearby', async (req, res) => {
   try {
     const cached = cacheGet(key);
     if (cached) return res.json(cached);
-    if (!hasPlaces()) return res.json(cacheSet(key, await globalFallbackNearby(lat, lng, radius, lang)));
+    if (!hasPlaces() && filter !== 'airport') return res.json(cacheSet(key, await globalFallbackNearby(lat, lng, radius, lang, filter)));
     const out = await nearby({ lat, lng, radius, filter, lang });
     if (out.places.length) return res.json(cacheSet(key, out));
-    return res.json(cacheSet(key, await globalFallbackNearby(lat, lng, radius, lang)));
+    return res.json(cacheSet(key, await globalFallbackNearby(lat, lng, radius, lang, filter)));
   } catch (e) {
     console.error('[terra] places fell back:', e.message);
-    res.json(await globalFallbackNearby(lat, lng, radius, lang));
+    res.json(await globalFallbackNearby(lat, lng, radius, lang, filter));
   }
 });
 
@@ -161,16 +202,39 @@ app.get('/api/places/search', async (req, res) => {
     const cached = cacheGet(key);
     if (cached) return res.json(cached);
 
-    // Match built-in demo, UNESCO & Airport catalogs (including Chinese names & 3-letter IATA codes like SIN / JFK).
+    // Match built-in demo, UNESCO & Major Civil Airport catalogs (including Chinese names & 3-letter IATA codes like SIN / HND / NRT / PEK).
     const needle = q.toLowerCase();
-    const seedHits = FALLBACK_PLACES.filter(
-      (p) =>
+    const majorHubPlaces = MAJOR_CIVIL_AIRPORTS.map((h) =>
+      enrichCollections({
+        placeId: `seed:airport-${h.iata.toLowerCase()}`,
+        name: h.name,
+        nameZh: h.nameZh,
+        city: h.city,
+        cityZh: h.cityZh,
+        country: h.country,
+        countryZh: h.countryZh,
+        countryCode: h.countryCode,
+        iata: h.iata,
+        airportTier: 'large',
+        category: 'airport',
+        lat: h.lat,
+        lng: h.lng,
+        types: ['airport'],
+      })
+    );
+    const catalogPool = [...FALLBACK_PLACES, ...majorHubPlaces];
+    const seenIds = new Set();
+    const seedHits = catalogPool.filter((p) => {
+      if (seenIds.has(p.placeId)) return false;
+      const hit =
         ((needle === 'unesco' || needle === '世界遗产' || needle === '世遗') && p.unescoRef) ||
         ((needle === 'airport' || needle === '机场') && p.category === 'airport') ||
         [p.name, p.nameZh, p.city, p.cityZh, p.country, p.countryZh, p.area, p.areaZh, p.iata].some(
           (s) => s && s.toLowerCase().includes(needle)
-        )
-    );
+        );
+      if (hit) seenIds.add(p.placeId);
+      return hit;
+    });
 
     const out = await searchPlaces({ query: q, lat, lng, limit: 8, lang });
     const seen = new Set(out.places.map((p) => p.placeId));
@@ -181,13 +245,92 @@ app.get('/api/places/search', async (req, res) => {
   }
 });
 
+const placePhotoBufCache = new Map();
 app.get('/api/places/photo', async (req, res) => {
   try {
-    const url = await photoUrl(String(req.query.name || ''), Number(req.query.w) || 800);
+    const photoName = String(req.query.name || '').slice(0, 700);
+    const w = Math.min(1400, Math.max(240, Number(req.query.w) || 960));
+    if (!photoName) return res.status(404).end();
+    const cacheKey = `${photoName}|${w}`;
+    const hit = placePhotoBufCache.get(cacheKey);
+    if (hit) {
+      res.set('content-type', hit.type).set('cache-control', 'public, max-age=86400').send(hit.buf);
+      return;
+    }
+
+    const url = await photoUrl(photoName, w);
     if (!url) return res.status(404).end();
-    res.redirect(302, url);
+
+    const imgRes = await fetch(url, {
+      headers: { Accept: 'image/*,*/*;q=0.8' },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!imgRes.ok) return res.status(404).end();
+    const type = imgRes.headers.get('content-type') || 'image/jpeg';
+    const buf = Buffer.from(await imgRes.arrayBuffer());
+    if (buf.length < 200 || buf.length > 8 * 1024 * 1024) return res.status(404).end();
+
+    if (placePhotoBufCache.size >= 160) {
+      const oldest = placePhotoBufCache.keys().next().value;
+      if (oldest) placePhotoBufCache.delete(oldest);
+    }
+    placePhotoBufCache.set(cacheKey, { type, buf });
+    res.set('content-type', type).set('cache-control', 'public, max-age=86400').send(buf);
   } catch (e) {
     fail(res, e);
+  }
+});
+
+/* ---------- Same-origin landmark image proxy for engraved Passport Stamps ---------- */
+const stampImgCache = new Map();
+app.get('/api/places/stamp-image', async (req, res) => {
+  const placeId = String(req.query.placeId || '').slice(0, 180);
+  const photo = String(req.query.photo || '').slice(0, 260);
+  const name = String(req.query.name || '').slice(0, 180);
+  const nameZh = String(req.query.nameZh || '').slice(0, 180);
+  const city = String(req.query.city || '').slice(0, 120);
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  const cacheKey = `${placeId}|${photo}|${name}|${nameZh}`;
+
+  try {
+    if (stampImgCache.has(cacheKey)) {
+      const hit = stampImgCache.get(cacheKey);
+      if (!hit) return res.status(404).end();
+      res.set('content-type', hit.type).set('cache-control', 'public, max-age=86400').send(hit.buf);
+      return;
+    }
+
+    const remoteUrl = await resolvePlaceImageUrl({ placeId, photo, name, nameZh, city, lat, lng });
+    if (!remoteUrl) {
+      stampImgCache.set(cacheKey, null);
+      return res.status(404).end();
+    }
+
+    const imgRes = await fetch(remoteUrl, {
+      headers: {
+        'User-Agent': 'TerraIncognita/1.0 (https://github.com/yyyaohhh/Terra-Incognita)',
+        Accept: 'image/*,*/*;q=0.8',
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!imgRes.ok) {
+      stampImgCache.set(cacheKey, null);
+      return res.status(404).end();
+    }
+    const type = imgRes.headers.get('content-type') || 'image/jpeg';
+    const buf = Buffer.from(await imgRes.arrayBuffer());
+    if (buf.length < 200 || buf.length > 4 * 1024 * 1024) {
+      return res.status(404).end();
+    }
+    if (stampImgCache.size >= 120) {
+      const oldest = stampImgCache.keys().next().value;
+      if (oldest) stampImgCache.delete(oldest);
+    }
+    stampImgCache.set(cacheKey, { type, buf });
+    res.set('content-type', type).set('cache-control', 'public, max-age=86400').send(buf);
+  } catch {
+    res.status(404).end();
   }
 });
 
@@ -305,17 +448,53 @@ app.post('/api/journal', async (req, res) => {
   }
 });
 
-/* ---------- audio out: Gemini TTS field recording ---------- */
+/* ---------- audio out: Gentle Human Neural TTS (温柔女声 / 温柔男声) ---------- */
 app.post('/api/narrate', async (req, res) => {
   try {
-    const text = String(req.body?.text || '');
-    if (!text.trim()) return res.status(400).json({ error: 'Nothing to read' });
-    const key = `tts:${req.body?.voice || ''}:${text.length}:${text.slice(0, 80)}`;
+    const text = String(req.body?.text || '').trim();
+    if (!text) return res.status(400).json({ error: 'Nothing to read' });
+    const lang = pickLang(req);
+    const profileKey = resolveVoiceProfileKey(req.body?.voice);
+    const hash = createHash('sha1').update(text).digest('hex').slice(0, 16);
+    const key = `tts:v2:${profileKey}:${lang}:${hash}`;
+
     const cached = cacheGet(key);
-    const wav = cached || (await ai.narrate({ text, voice: req.body?.voice })).wav;
-    if (!cached) cacheSet(key, wav);
-    res.set('content-type', 'audio/wav').set('cache-control', 'public, max-age=3600').send(wav);
+    if (cached) {
+      res
+        .set('content-type', 'audio/wav')
+        .set('x-voice-profile', profileKey)
+        .set('x-voice-speaker', cached.speaker || profileKey)
+        .set('cache-control', 'public, max-age=3600')
+        .send(cached.wav);
+      return;
+    }
+
+    const ac = new AbortController();
+    res.on('close', () => {
+      if (!res.writableEnded) ac.abort();
+    });
+
+    let wav;
+    let speaker = profileKey;
+    if (hasLocalNeuralTts()) {
+      const out = await synthesizeGentleVoice({ text, voice: profileKey, lang, signal: ac.signal });
+      wav = out.wav;
+      speaker = out.speaker;
+    } else {
+      const geminiVoice = profileKey === 'gentle-male' ? 'Puck' : 'Aoede';
+      wav = (await ai.narrate({ text, voice: geminiVoice })).wav;
+    }
+
+    cacheSet(key, { wav, speaker });
+    if (ac.signal.aborted || res.writableEnded) return;
+    res
+      .set('content-type', 'audio/wav')
+      .set('x-voice-profile', profileKey)
+      .set('x-voice-speaker', speaker)
+      .set('cache-control', 'public, max-age=3600')
+      .send(wav);
   } catch (e) {
+    if (e?.aborted || res.writableEnded) return;
     fail(res, e);
   }
 });
@@ -402,5 +581,6 @@ app.get('*', (_req, res) => res.sendFile(join(dist, 'index.html'), (err) => err 
 
 const port = process.env.PORT || 8080;
 app.listen(port, () => {
-  console.log(`[terra] listening on :${port}  gemini=${ai.hasGemini()} places=${hasPlaces()} unlockRadius=${UNLOCK_RADIUS_M}m`);
+  console.log(`[terra] listening on :${port}  gemini=${ai.hasGemini()} neuralTts=${hasLocalNeuralTts()} places=${hasPlaces()} unlockRadius=${UNLOCK_RADIUS_M}m`);
+  void warmUpTts();
 });

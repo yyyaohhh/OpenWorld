@@ -28,16 +28,20 @@ export const PLACE_NAMES_ZH = {
   'seed:unesco-statue-liberty': { nameZh: '自由女神像', areaZh: '自由岛', cityZh: '纽约', countryZh: '美国' },
   'seed:unesco-machu-picchu': { nameZh: '马丘比丘历史保护区', areaZh: '乌鲁班巴河谷', cityZh: '库斯科', countryZh: '秘鲁' },
 
-  'seed:airport-sin': { nameZh: '新加坡樟宜机场与星耀樟宜', areaZh: '樟宜', cityZh: '新加坡', countryZh: '新加坡' },
+  'seed:airport-sin': { nameZh: '新加坡樟宜国际机场', areaZh: '樟宜', cityZh: '新加坡', countryZh: '新加坡' },
   'seed:airport-hnd': { nameZh: '东京羽田国际机场', areaZh: '大田区', cityZh: '东京', countryZh: '日本' },
-  'seed:airport-pek': { nameZh: '北京首都国际机场 T3', areaZh: '顺义区', cityZh: '北京', countryZh: '中国' },
+  'seed:airport-nrt': { nameZh: '东京成田国际机场', areaZh: '成田市', cityZh: '东京', countryZh: '日本' },
+  'seed:airport-pek': { nameZh: '北京首都国际机场', areaZh: '顺义区', cityZh: '北京', countryZh: '中国' },
+  'seed:airport-pkx': { nameZh: '北京大兴国际机场', areaZh: '大兴区', cityZh: '北京', countryZh: '中国' },
+  'seed:airport-pvg': { nameZh: '上海浦东国际机场', areaZh: '浦东新区', cityZh: '上海', countryZh: '中国' },
+  'seed:airport-hkg': { nameZh: '香港国际机场', areaZh: '赤鱲角', cityZh: '香港', countryZh: '中国' },
+  'seed:airport-icn': { nameZh: '首尔仁川国际机场', areaZh: '永宗岛', cityZh: '首尔', countryZh: '韩国' },
   'seed:airport-dxb': { nameZh: '迪拜国际机场', areaZh: '加尔胡德', cityZh: '迪拜', countryZh: '阿联酋' },
-  'seed:airport-lhr': { nameZh: '伦敦希思罗机场', areaZh: '希灵登', cityZh: '伦敦', countryZh: '英国' },
-  'seed:airport-cdg': { nameZh: '巴黎戴高乐机场', areaZh: '鲁瓦西', cityZh: '巴黎', countryZh: '法国' },
-  'seed:airport-jfk': { nameZh: '纽约肯尼迪机场（TWA 航站楼）', areaZh: '皇后区', cityZh: '纽约', countryZh: '美国' },
-  'seed:airport-syd': { nameZh: '悉尼金斯福德·史密斯机场', areaZh: '马斯科特', cityZh: '悉尼', countryZh: '澳大利亚' },
-  'seed:airport-lcy': { nameZh: '伦敦城市机场（皇家船坞）', areaZh: '皇家船坞', cityZh: '伦敦', countryZh: '英国' },
-  'seed:airport-xsp': { nameZh: '实里达机场历史航站区', areaZh: '实里达', cityZh: '新加坡', countryZh: '新加坡' },
+  'seed:airport-lhr': { nameZh: '伦敦希思罗国际机场', areaZh: '希灵登', cityZh: '伦敦', countryZh: '英国' },
+  'seed:airport-lgw': { nameZh: '伦敦盖特威克国际机场', areaZh: '克劳利', cityZh: '伦敦', countryZh: '英国' },
+  'seed:airport-cdg': { nameZh: '巴黎戴高乐国际机场', areaZh: '鲁瓦西', cityZh: '巴黎', countryZh: '法国' },
+  'seed:airport-jfk': { nameZh: '纽约肯尼迪国际机场', areaZh: '皇后区', cityZh: '纽约', countryZh: '美国' },
+  'seed:airport-syd': { nameZh: '悉尼金斯福德·史密斯国际机场', areaZh: '马斯科特', cityZh: '悉尼', countryZh: '澳大利亚' },
 
   'seed:reflections-bukit-chandu': { nameZh: '鸦片山岗战役纪念馆', areaZh: '巴西班让', cityZh: '新加坡', countryZh: '新加坡' },
   'seed:labrador': { nameZh: '拉柏多自然保护区', areaZh: '巴西班让', cityZh: '新加坡', countryZh: '新加坡' },
@@ -501,35 +505,99 @@ export const QUESTS_ZH = {
       ],
     },
   },
-  'seed:airport-lcy': {
+  'seed:airport-nrt': {
     story:
-      '看看东伦敦两条维多利亚时代蓄水船坞之间那道窄窄的柏油跑道：1987年建成的伦敦城市机场就筑在昔日远洋货轮卸货的乔治五世国王船坞与皇家阿尔伯特船坞码头堤岸之上。\n\n由于西侧紧邻金丝雀码头摩天楼群，获准飞抵 LCY 的客机必须以罕见的 5.5 度大下滑角陡峭俯冲进近——几乎是普通民航客机下滑角的两倍——随后在平静船坞水面旁稳稳接地。\n\n沿着跑道对岸免费开放的皇家船坞滨水步道漫步，对比十九世纪花岗岩船坞砌石与隔水停靠的支线客机。',
+      '1978年5月在千叶县三里塚皇室御料牧场旧址启用的成田国际机场，与东京湾畔的羽田机场共同构成了首都圈仅有的两大民用国际航空门户——跨太平洋与洲际远程宽体机队自此飞向全球。\n\n一号航站楼五楼设有对所有访客免费开放的户外全景展望台：站在4000米长的A跑道正侧方，你可以近距离目睹世界各地的涂装巨无霸客机呼啸接地，远处天气晴朗时甚至能瞥见筑波山轮廓。\n\n登上成田T1或T2免费开放的5楼展望台，在防护摄影孔旁定格一架洲际客机滑行的瞬间。',
     quest: {
-      title: 'LCY · 筑在维多利亚船坞堤上的5.5度跑道',
-      intro: '两条十九世纪海运船坞之间夹着一条水上短跑道，每一架降落的飞机都得先以5.5度陡角掠过金融城摩天楼。',
+      title: 'NRT · 御料牧场上的4000米洲际门户',
+      intro: '与东京湾内的羽田遥相呼应，成田承载着东京飞往大洋彼岸的远程航线。登上无需机票的五楼露天展望台，直面4000米主跑道。',
       difficulty: 'easy',
       minutes: 25,
       tasks: [
-        { title: '抵达皇家船坞（LCY）', description: '到达伦敦城市机场 DLR 轻轨口或船坞对岸公共滨水步道并完成定位打卡。', type: 'gps', criteria: '玩家处于伦敦城市机场到达半径内。', required: true },
-        { title: '阅读航空志', description: '了解 LCY 为何要求5.5度大角度下滑进近，以及1987年前此地的历史。', type: 'history', criteria: '玩家已阅读或收听地点考据故事。', required: true },
-        { title: '拍摄皇家船坞水面与机场跑道堤岸', description: '在公共船坞步道或轻轨天桥拍摄船坞水面映衬下的跑道码头与客机。', type: 'photo', criteria: '在公共地面拍摄伦敦城市机场周边船坞水面、码头石墙或停靠客机。', required: true },
-        { title: '客机降落伦敦城市机场需采用多大的陡峭下滑角？', description: '根据田野考据作答。', type: 'quiz', criteria: '选择正确选项。', question: '为避开东伦敦摩天大楼，飞机降落 LCY 必须具备多大的下滑角认证？', options: ['5.5度', '3.0度', '1.5度', '9.0度'], answerIndex: 0, required: false },
+        { title: '抵达东京成田国际机场（NRT）', description: '到达成田机场公共航站大厅或五楼免费露天展望台并完成定位打卡。', type: 'gps', criteria: '玩家处于东京成田国际机场到达半径内。', required: true },
+        { title: '阅读航空志', description: '了解成田机场1978年启用前这片土地曾是什么场所。', type: 'history', criteria: '玩家已阅读或收听地点考据故事。', required: true },
+        { title: '在展望台拍摄A跑道与洲际客机', description: '在免费开放的航站楼展望台或公共大厅，拍摄停机坪客机或4000米主跑道景观。', type: 'photo', criteria: '在成田机场公共展望台或陆侧大厅拍摄跑道、停机坪客机或航站楼标识。', required: true },
+        { title: '成田机场A跑道全长约多少米？', description: '根据田野考据作答。', type: 'quiz', criteria: '选择正确选项。', question: '供远程洲际重型宽体客机满载起降的成田机场A跑道全长是多少米？', options: ['4000米', '1800米', '2200米', '5500米'], answerIndex: 0, required: false },
       ],
     },
   },
-  'seed:airport-xsp': {
+  'seed:airport-pkx': {
     story:
-      '1928年作为英国皇家空军基地落成、1930年迎来新加坡首班帝国航空国际邮政航班——在加冷、巴耶利峇与樟宜出现之前，实里达才是新加坡真正意义上的第一座国际机场。\n\n在今日实里达航空园现代支线航站楼四周，高大的雨树绿荫下依然保留着沿椭圆形大道（The Oval）排布的1930年代黑白殖民风格飞行员与工程师洋房。\n\n探访实里达机场公共航站楼前广场或周边的黑白历史洋房街区，感受静谧的早期航空遗韵。',
+      '从高空俯瞰永定河北岸，2019年9月投运的北京大兴国际机场宛如一朵古铜金色的六芒海星——扎哈·哈迪德建筑事务所与巴黎机场工程公司用8根巨型C形支撑柱托起了世界最大的单体无接缝隔震航站楼钢网壳穹顶。\n\n尽管体量恢弘，从航站楼正中心放射状核心区步行至最远端登机口却不超过600米，五条指廊末端还分别嵌入了丝园、茶园、瓷园、田园与中国园五座江南庭院。\n\n站在公共四层值机大厅中央仰望C形柱托举的流线型采光天窗，看阳光如何顺着双曲面钢梁倾泻而下。',
     quest: {
-      title: 'XSP · 雨树与黑白洋房旁的新加坡初代空港',
-      intro: '比樟宜启用早整整半个世纪，1930年新加坡第一班跨国航空邮件就降落在这片雨树与黑白洋房环绕的草坪旁。',
+      title: 'PKX · 八根C形柱托起的金色凤凰穹顶',
+      intro: '置身世界最大的单体航站楼中央，抬头仰望没有一根多余立柱阻挡视线的流线型C形采光天窗。',
       difficulty: 'easy',
       minutes: 25,
       tasks: [
-        { title: '抵达实里达（XSP）', description: '到达实里达机场公共航站楼前广场或航空园历史街区并完成定位打卡。', type: 'gps', criteria: '玩家处于实里达机场到达半径内。', required: true },
-        { title: '阅读航空志', description: '了解新加坡首批民用航空邮件航班何时降落实里达。', type: 'history', criteria: '玩家已阅读或收听地点考据故事。', required: true },
-        { title: '拍摄实里达航站楼或历史黑白洋房', description: '在公共地面拍摄实里达客运航站楼外立面，或周边保育完好的黑白殖民风洋房。', type: 'photo', criteria: '拍摄实里达机场公共航站楼外观、航空历史标识或周边黑白洋房。', required: true },
-        { title: '实里达于哪一年迎来新加坡首批民用航空邮件航班？', description: '根据田野考据作答。', type: 'quiz', criteria: '选择正确选项。', question: '1928年作为空军站建成后，实里达在哪一年首次迎接民用航空邮件航班？', options: ['1930年', '1955年', '1981年', '1965年'], answerIndex: 0, required: false },
+        { title: '抵达北京大兴国际机场（PKX）', description: '到达大兴机场公共陆侧值机大厅或轨道交通换乘厅并完成定位打卡。', type: 'gps', criteria: '玩家处于北京大兴国际机场到达半径内。', required: true },
+        { title: '阅读航空志', description: '了解支撑起大兴机场核心穹顶的C形柱数量与建筑师。', type: 'history', criteria: '玩家已阅读或收听地点考据故事。', required: true },
+        { title: '仰拍C形柱与流线型中央天窗', description: '在公共四层出发大厅拍摄标志性的流线型C形支撑柱与屋顶采光天窗。', type: 'photo', criteria: '在大兴机场公共大厅拍摄白色/古铜色流线型C形柱或放射状天窗钢网壳。', required: true },
+        { title: '共有多少根巨型C形柱支撑大兴机场核心区屋顶？', description: '根据田野考据作答。', type: 'quiz', criteria: '选择正确选项。', question: '大兴国际机场中央核心区屋顶由几根巨型C形柱主结构托起？', options: ['8根', '4根', '16根', '24根'], answerIndex: 0, required: false },
+      ],
+    },
+  },
+  'seed:airport-pvg': {
+    story:
+      '东海之滨长江入海口南岸的潮滩芦苇荡上，法国建筑师保罗·安德鲁于1999年绘出了上海浦东国际机场一号航站楼：一排银白色的波浪形钢结构屋顶恰似展翅掠过海面的海鸥机翼。\n\n而在T1与T2两座巨翼航站楼正中央，还坐落着全球首条投入商业运营的高速磁浮列车终点站，最高时速曾达430公里，短短数分钟便将东海海岸线与浦东城区紧密相连。\n\n步入T1或T2公共陆侧出发大厅或两楼连廊，观察拉索悬吊起的轻盈波浪形鸥翼钢屋盖。',
+    quest: {
+      title: 'PVG · 东海潮滩上升起的银色鸥翼',
+      intro: '脚下曾是长江口的芦苇潮滩，头顶则是拉索悬吊的银白海鸥双翼与世界首条商业高速磁浮走廊。',
+      difficulty: 'easy',
+      minutes: 20,
+      tasks: [
+        { title: '抵达上海浦东国际机场（PVG）', description: '到达浦东机场公共出发大厅或磁浮交通中心连廊并完成定位打卡。', type: 'gps', criteria: '玩家处于上海浦东国际机场到达半径内。', required: true },
+        { title: '阅读航空志', description: '了解浦东机场波浪形“海鸥机翼”屋顶的设计师与两楼之间交通枢纽特色。', type: 'history', criteria: '玩家已阅读或收听地点考据故事。', required: true },
+        { title: '拍摄波浪形鸥翼钢结构穹顶', description: '在公共陆侧大厅或交通连廊仰拍浦东机场标志性的梭形钢桁架与波浪屋顶。', type: 'photo', criteria: '在浦东机场公共区域拍摄波浪形钢桁架屋顶、拉索玻璃幕墙或交通中心大厅。', required: true },
+        { title: '浦东机场T1与T2之间坐落着哪种独特的轨道交通车站？', description: '根据田野考据作答。', type: 'quiz', criteria: '选择正确选项。', question: '连接浦东机场两座航站楼的交通中心设有全球首条商业运营的什么线路？', options: ['高速磁浮列车线', '齿轨登山铁路', '悬空单轨缆车', '海底蒸汽火车'], answerIndex: 0, required: false },
+      ],
+    },
+  },
+  'seed:airport-hkg': {
+    story:
+      '1998年7月5日深夜，当最后一班飞机告别紧贴九龙闹市屋顶降落的启德机场，车队连夜将整座城市的民航家当搬向大屿山以北由赤鱲角与榄洲削平填海造出的全新人工岛——翌日清晨，诺曼·福斯特设计的香港国际机场正式启用。\n\n一号客运大楼绵延1.2公里，以一连串轻盈的36米跨度弧形钢拱壳引导旅客视线一路望向南海与大屿山青翠群峰，成为现代高技派机场建筑的典范。\n\n在无需安检的一号客运大楼公共接机与离港大堂驻足，顺着连续圆弧拱顶感受通透的自然天光。',
+    quest: {
+      title: 'HKG · 一夜之间从启德迁往赤鱲角海岛',
+      intro: '1998年7月那个通宵，整座国际枢纽从九龙闹市搬上了赤鱲角人工岛。抬头细看诺曼·福斯特绵延一公里的轻盈银色钢拱。',
+      difficulty: 'easy',
+      minutes: 20,
+      tasks: [
+        { title: '抵达赤鱲角香港国际机场（HKG）', description: '到达香港国际机场公共离港或接机大堂并完成定位打卡。', type: 'gps', criteria: '玩家处于香港国际机场到达半径内。', required: true },
+        { title: '阅读航空志', description: '了解1998年7月从启德迁往赤鱲角人工岛的传奇一夜。', type: 'history', criteria: '玩家已阅读或收听地点考据故事。', required: true },
+        { title: '拍摄连续弧形钢拱屋顶', description: '在公共客运大堂拍摄诺曼·福斯特设计的标志性连续圆弧钢壳天幕。', type: 'photo', criteria: '在香港国际机场公共大厅拍摄标志性的连续弧形银白屋顶结构与天窗。', required: true },
+        { title: '香港国际机场于哪一年从启德迁至赤鱲角？', description: '根据田野考据作答。', type: 'quiz', criteria: '选择正确选项。', question: '启德机场谢幕并连夜转场至赤鱲角香港国际机场发生在哪一年？', options: ['1998年', '1984年', '2008年', '1972年'], answerIndex: 0, required: false },
+      ],
+    },
+  },
+  'seed:airport-icn': {
+    story:
+      '在仁川外海永宗岛与龙游岛之间的浅滩潮间带上筑堤围海，2001年3月启用的首尔仁川国际机场将韩国传统古建筑飞扬的“韩屋屋檐”弧线融入了现代大跨度悬索钢屋顶之中。\n\n二号航站楼顶层设有对公众免费开放的室内观景展望台与航空体验展区，透过整面落地玻璃可直接俯瞰宽体客机在黄海海风中整齐停靠与推出。\n\n前往仁川机场公共出发大厅或T2免费观景层，寻找呼应韩国传统飞檐与船帆意象的屋顶曲线。',
+    quest: {
+      title: 'ICN · 永宗岛海风里的现代韩屋飞檐',
+      intro: '两座海岛连成一片新陆地，屋顶曲线藏着传统韩屋飞檐的韵律。登上公共观景层俯瞰黄海畔的机群。',
+      difficulty: 'easy',
+      minutes: 20,
+      tasks: [
+        { title: '抵达首尔仁川国际机场（ICN）', description: '到达仁川机场公共陆侧大厅或T2公共观景层并完成定位打卡。', type: 'gps', criteria: '玩家处于仁川国际机场到达半径内。', required: true },
+        { title: '阅读航空志', description: '了解永宗岛与龙游岛围海工程以及航站楼屋顶曲线的文化灵感。', type: 'history', criteria: '玩家已阅读或收听地点考据故事。', required: true },
+        { title: '拍摄飞檐弧形屋顶或T2公共展望窗景', description: '在公共陆侧大厅或T2免费展望层拍摄弧形钢屋顶或窗外停机坪机队。', type: 'photo', criteria: '在仁川机场公共区域拍摄弧形航站楼大跨度屋顶或观景窗外停机坪。', required: true },
+        { title: '仁川国际机场由哪两座海岛之间的浅滩连接建成？', description: '根据田野考据作答。', type: 'quiz', criteria: '选择正确选项。', question: '仁川机场选址于哪两座岛屿之间的潮滩围海而建？', options: ['永宗岛与龙游岛', '济州岛与牛岛', '江华岛与郁陵岛', '巨济岛与南海岛'], answerIndex: 0, required: false },
+      ],
+    },
+  },
+  'seed:airport-lgw': {
+    story:
+      '1936年在伦敦以南克劳利启用时，盖特威克曾诞生过世界上最早的圆形“蜂巢式”（The Beehive）航站楼——旅客直接从火车站台穿过地下通道步入圆形候机厅，再径直登机，开创了全球铁路与民航无缝衔接的先河。\n\n1958年伊丽莎白二世女王主持揭幕重建后的现代盖特威克机场，使之成为世界首个将主线火车站直接并入航站楼核心的大型国际民用枢纽，与西侧的希思罗并肩守护伦敦天空。\n\n在南航站楼火车站连廊或两楼免费穿梭捷运站驻足，体验延续近九十年的铁空联运脉搏。',
+    quest: {
+      title: 'LGW · 1936年圆形“蜂巢”开创的铁空枢纽',
+      intro: '早在1936年，盖特威克就让旅客从火车月台直通圆形蜂巢候机楼，如今它仍是全球最繁忙的单跑道大型民用国际枢纽之一。',
+      difficulty: 'easy',
+      minutes: 20,
+      tasks: [
+        { title: '抵达伦敦盖特威克机场（LGW）', description: '到达盖特威克南北航站楼公共陆侧大厅或铁路连廊并完成定位打卡。', type: 'gps', criteria: '玩家处于伦敦盖特威克机场到达半径内。', required: true },
+        { title: '阅读航空志', description: '了解1936年“蜂巢”圆形航站楼如何开创铁路与民航联运历史。', type: 'history', criteria: '玩家已阅读或收听地点考据故事。', required: true },
+        { title: '拍摄航站楼公共大厅或穿梭捷运景观', description: '在公共陆侧大厅、跨铁道天桥或南北楼免费穿梭列车上拍摄机场建筑景观。', type: 'photo', criteria: '在盖特威克机场公共陆侧区域拍摄航站楼大厅、标识或铁空联运连廊。', required: true },
+        { title: '1936年盖特威克初代圆形航站楼被昵称为什么？', description: '根据田野考据作答。', type: 'quiz', criteria: '选择正确选项。', question: '1936年盖特威克建成的世界早期圆形铁空联运航站楼叫什么名字？', options: ['蜂巢 (The Beehive)', '水晶宫 (Crystal Palace)', '飞碟 (Flying Saucer)', '灯塔 (The Lighthouse)'], answerIndex: 0, required: false },
       ],
     },
   },

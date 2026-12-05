@@ -182,16 +182,10 @@ export default function StampPress3D({ record, isReplay = false, onClose, onOpen
                   {record.unescoYear ? ` · ${record.unescoYear}` : ''}
                 </span>
               )}
-              {isAirport && (
+               {isAirport && (
                 <span className="stamp3d-pill airport">
                   <Plane size={11} /> {record.iata ? `${record.iata} · ` : ''}
-                  {record.airportTier === 'medium'
-                    ? zh
-                      ? '区域航空印章'
-                      : 'MEDIUM AIRPORT'
-                    : zh
-                      ? '国际航空枢纽印章'
-                      : 'LARGE HUB AIRPORT'}
+                  {zh ? '大型民用航空枢纽印章' : 'MAJOR CIVIL HUB'}
                 </span>
               )}
               {!isUnesco && !isAirport && (
@@ -227,10 +221,15 @@ export default function StampPress3D({ record, isReplay = false, onClose, onOpen
                   placeId={record.placeId}
                   category={record.category}
                   name={dispName}
-                  countryCode={record.countryCode}
+                  nameZh={record.nameZh}
+                  city={record.city || geo.city}
+                  countryCode={record.countryCode || geo.countryCode}
                   iata={record.iata}
                   unescoRef={record.unescoRef}
-                  size={156}
+                  photo={record.photos?.[0]}
+                  lat={record.lat}
+                  lng={record.lng}
+                  size={162}
                   date={record.unlockedAt}
                 />
                 <div className="stamp3d-foil-sheen" />

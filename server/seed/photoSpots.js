@@ -7,6 +7,8 @@
  * stepping into roadways, or entering airside restricted zones).
  */
 
+import { AIRPORT_LOCATIONS, DEMO_LOCATIONS, UNESCO_LOCATIONS, WORLD_DEMO_LOCATIONS } from './landmarks.js';
+
 export const SEED_PHOTO_SPOTS = {
   'seed:fort-canning': [
     {
@@ -753,9 +755,36 @@ export const SEED_PHOTO_SPOTS = {
  * Smart category & geography fallback when a place is not in SEED_PHOTO_SPOTS
  * and Gemini API is not enabled. Tailored to the real place's category & name.
  */
+const ALL_CURATED_LANDMARKS = [...DEMO_LOCATIONS, ...WORLD_DEMO_LOCATIONS, ...UNESCO_LOCATIONS, ...AIRPORT_LOCATIONS];
+
+function approxMetres(a, b) {
+  if (!Number.isFinite(a?.lat) || !Number.isFinite(a?.lng) || !Number.isFinite(b?.lat) || !Number.isFinite(b?.lng)) {
+    return Infinity;
+  }
+  const R = 6371000;
+  const p = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * p;
+  const dLng = (b.lng - a.lng) * p;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
 export function buildDefaultPhotoSpots(place = {}) {
   const seeded = SEED_PHOTO_SPOTS[place.placeId];
   if (seeded) return seeded;
+
+  if (place.iata) {
+    const byIata = SEED_PHOTO_SPOTS[`seed:airport-${String(place.iata).toLowerCase()}`];
+    if (byIata) return byIata;
+  }
+
+  // Also match live Google Places markers that sit right on a curated landmark (e.g. Fort Canning Park, Merlion, Senso-ji)
+  if (Number.isFinite(place.lat) && Number.isFinite(place.lng)) {
+    const nearbySeed = ALL_CURATED_LANDMARKS.find(
+      (s) => SEED_PHOTO_SPOTS[s.placeId] && approxMetres(s, place) <= 450
+    );
+    if (nearbySeed) return SEED_PHOTO_SPOTS[nearbySeed.placeId];
+  }
 
   const name = place.name || 'this landmark';
   const cat = place.category || 'landmark';

@@ -2,8 +2,8 @@
   "name": "terra-incognita",
   "version": "1.0.0",
   "private": true,
-  "description": "Terra Incognita - the last unmapped place is where you live.",
-  "license": "MIT",
+  "description": "Terra Incognita - real-world fog-of-war exploration & travel passport.",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -18,7 +18,8 @@
     "eval": "node eval/run.js"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "sherpa-onnx-node": "^2.0.3"
   },
   "devDependencies": {
     "@types/react": "^19.0.7",

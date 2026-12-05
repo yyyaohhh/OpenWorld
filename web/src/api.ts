@@ -1,4 +1,4 @@
-import type { Config, PhotoSpot, Place, QuestBundle, Task, Verdict } from './types';
+import type { Config, PhotoSpot, Place, QuestBundle, SpotRefPhoto, Task, Verdict } from './types';
 import type { Lang } from './i18n';
 import { getSavedLang } from './i18n';
 
@@ -38,7 +38,15 @@ export const getQuest = (
 ) => post<QuestBundle>('/api/quest', { place, profile, fresh, lang });
 
 export const getPhotoSpots = (place: Partial<Place>) =>
-  post<{ photoSpots: PhotoSpot[] }>('/api/photo-spots', { place });
+  post<{ photoSpots: PhotoSpot[]; spotPhotos?: SpotRefPhoto[][]; placePhotos?: SpotRefPhoto[] }>('/api/photo-spots', {
+    place,
+  });
+
+export const getPlaceSpotPhotos = (place: Partial<Place>, spots: PhotoSpot[]) =>
+  post<{ spotPhotos: SpotRefPhoto[][]; placePhotos: SpotRefPhoto[] }>('/api/place-photos', {
+    place,
+    spots,
+  });
 
 export const verifyPhoto = (
   task: Task,
@@ -72,8 +80,18 @@ export const recommend = (
     { lat, lng, completed, profile, lang }
   );
 
-export async function narrate(text: string): Promise<string> {
-  const res = await fetch('/api/narrate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+export async function narrate(
+  text: string,
+  voice: 'gentle-female' | 'gentle-male' = 'gentle-female',
+  lang: Lang = getSavedLang(),
+  signal?: AbortSignal
+): Promise<string> {
+  const res = await fetch('/api/narrate', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text, voice, lang }),
+    signal,
+  });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Narration failed');
   return URL.createObjectURL(await res.blob());
 }

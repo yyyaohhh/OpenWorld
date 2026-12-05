@@ -723,10 +723,10 @@ export function atlasFallback(place, wiki, lang = 'en') {
   const story = zh
     ? wiki?.extract
       ? `${wiki.extract}\n\n站在${dispName}${where ? `（${where}）` : ''}的公共空间驻足观察，留意碑铭、砖石肌理、建筑动线或植被细节，将眼前的街景与这段历史印证起来。`
-      : `${dispName}位于${where || '当前区域'}，是一处值得实地探访的${kind}${place.blurb ? `：${place.blurb}` : '。'}\n\n当前服务器尚未开启实时 Gemini 田野考据（在 .env 中配置 GEMINI_API_KEY 即可启用实时 AI 历史考证、定制问答与多模态拍照核验）。即便如此，你依然可以亲自踏勘现场，完成下方实地探索清单，将这枚专属印章收入护照。`
+      : `${dispName}位于${where || '当前区域'}，是一处值得实地探访的${kind}${place.blurb ? `：${place.blurb}` : '。'}\n\n放慢脚步走进现场的公共空间，留意周遭的光影层次、铭牌刻字、建筑肌理与在地风物，完成下方的实地探索清单，即可将这枚专属印章收入旅行护照。`
     : wiki?.extract
       ? `${wiki.extract}\n\nStand on public ground at ${dispName}${where ? ` (${where})` : ''} and look for the physical details — inscriptions, stonework, layout or flora — that connect what you just read to the street in front of you.`
-      : `${dispName} is a ${kind.toLowerCase()} in ${where || 'this area'}${place.blurb ? `: ${place.blurb}` : '.'}\n\nLive Gemini field-note generation is not yet enabled on this server (add GEMINI_API_KEY in .env for AI-grounded history, bespoke quizzes and multimodal photo judging). Even without it, you can survey this ground in person, complete the field checklist below, and claim its stamp for your passport.`;
+      : `${dispName} is a ${kind.toLowerCase()} in ${where || 'this area'}${place.blurb ? `: ${place.blurb}` : '.'}\n\nTake an unhurried walk through the public grounds, notice the interplay of light, plaques, textures and local atmosphere, and complete the field checklist below to press its stamp into your passport.`;
 
   const sources = wiki?.source ? [wiki.source] : [];
   const isAirport = place.category === 'airport' || Boolean(place.iata);
