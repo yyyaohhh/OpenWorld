@@ -1,0 +1,105 @@
+{
+  "_note": "Pre-generated with the same Gemini prompts the server uses live, then checked by hand. Cached so an indoor demo never waits on the network or a cold quota. Press 'Regenerate with Gemini' in the quest sheet to run the real pipeline instead.",
+  "_sourceNote": "Seeded quests carry source collections rather than per-fact links. A live generation returns the grounding links Gemini actually used.",
+  "seed:fort-canning": {
+    "story": "On 15 February 1942, nine metres under this hill, Lieutenant-General Arthur Percival sat in a windowless room and decided to surrender Singapore. The bunker is still here. It was built into a hill the Malays had called Bukit Larangan, the Forbidden Hill, for centuries before anyone thought to fortify it.\n\nFourteenth-century kings of Singapura lived and were buried on this rise, which is why the hill was forbidden, and a keramat near the slope is still tended by visitors today. Stamford Raffles put his own bungalow on the summit in 1822 and planted an experimental garden of nutmeg and clove beside it. The British renamed the hill after Viscount Charles Canning and finished a fort on it in 1861, more useful as a signal post than as a gun battery.\n\nWalk up past the Gothic gates of the old Christian cemetery and look at the wall beside them: the headstones were taken up and set into the brickwork, so the dead are now part of the masonry you are standing next to.",
+    "sources": [
+      { "title": "Roots, National Heritage Board", "uri": "https://www.roots.gov.sg/" },
+      { "title": "Singapore Infopedia, National Library Board", "uri": "https://eresources.nlb.gov.sg/infopedia/" },
+      { "title": "NParks: Fort Canning Park", "uri": "https://www.nparks.gov.sg/" }
+    ],
+    "quest": {
+      "title": "The Forbidden Hill",
+      "intro": "You are standing on the only hill in Singapore that was off-limits to commoners for six hundred years. Everything here was built on top of something older, and most of it is still visible if you look down.",
+      "difficulty": "standard",
+      "minutes": 35,
+      "tasks": [
+        { "title": "Climb the Forbidden Hill", "description": "Get yourself onto the high ground of Fort Canning Park and check in.", "type": "gps", "criteria": "Player is within the arrival radius of the park.", "required": true },
+        { "title": "Read the field notes", "description": "Read, or listen to, what happened under this hill in February 1942 before you go looking for it.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Find the wall made of graves", "description": "Photograph the brick wall beside the old cemetery gates where the headstones were set into the masonry.", "type": "photo", "criteria": "The photo shows a brick or masonry wall with rectangular stone slabs or gravestones embedded in it, outdoors, in a park setting.", "required": true },
+        { "title": "Who gave the hill its English name?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Fort Canning was renamed after which figure?", "options": ["Viscount Charles Canning", "Stamford Raffles", "Sultan Iskandar Shah", "Lieutenant-General Arthur Percival"], "answerIndex": 0, "required": false },
+        { "title": "Stand where the garden was", "description": "Find the Spice Garden and note one plant growing there that was part of the colony's cash-crop experiment.", "type": "observe", "criteria": "Player has located the spice garden and observed a named plant.", "required": false }
+      ]
+    }
+  },
+  "seed:merlion-park": {
+    "story": "The lion on the waterfront has only ever existed on paper. Fraser Brunner drew it in 1964 as a logo for the tourist board, and Lim Nang Seng carved it into eight and a half metres of concrete. It was unveiled at the mouth of the Singapore River in September 1972.\n\nThe two halves are two different stories. The lion comes from Sang Nila Utama, the Palembang prince who is said to have landed here, seen a beast he took for a lion, and renamed the island Singapura. The fish tail is for the older name, Temasek, the sea town, and for the fishing village that was actually here. In 2002 the whole statue was lifted and moved about 120 metres, because the new Esplanade Bridge had been built directly in front of its face.\n\nLook at the seams in the concrete and at the small two-metre cub standing behind the big one. Both were cast by hand, and the texture is fish scales made of porcelain plates.",
+    "sources": [
+      { "title": "Roots, National Heritage Board", "uri": "https://www.roots.gov.sg/" },
+      { "title": "Singapore Infopedia, National Library Board", "uri": "https://eresources.nlb.gov.sg/infopedia/" }
+    ],
+    "quest": {
+      "title": "A Lion That Never Was",
+      "intro": "Every visitor photographs this statue from the front, which is the one angle that tells you nothing. You are here to find the parts that give away how it was made and why it had to be moved.",
+      "difficulty": "easy",
+      "minutes": 20,
+      "tasks": [
+        { "title": "Arrive at the waterfront", "description": "Get to Merlion Park at the edge of Marina Bay and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Merlion Park.", "required": true },
+        { "title": "Read the field notes", "description": "Find out who drew this creature and why it faces the water.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the cub", "description": "Find the smaller second Merlion standing behind the famous one and photograph it instead.", "type": "photo", "criteria": "The photo shows a small Merlion statue, a lion-headed figure with a fish tail, clearly smaller than the main statue, outdoors near water or a promenade.", "required": true },
+        { "title": "Why was the statue moved in 2002?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "Why was the Merlion relocated about 120 metres in 2002?", "options": ["The Esplanade Bridge had been built in front of it", "The original site was reclaimed for housing", "The riverbank was subsiding", "It was damaged by lightning"], "answerIndex": 0, "required": false }
+      ]
+    }
+  },
+  "seed:chinatown": {
+    "story": "Telok Ayer Street means water bay, and it is named that because it used to be the beach. This is where immigrants coming off the boats first put their feet on land, which is why Thian Hock Keng temple was built facing the sea in 1839, as a thank-you to Mazu for a crossing survived.\n\nLand reclamation moved the shoreline away and left the temple pointing at a row of shophouses. The district's other name, Kreta Ayer, means water cart, after the ox-drawn carts that hauled drinking water into these streets. Within a few hundred metres, the Sri Mariamman Temple of 1827 and the Jamae Mosque stand on the same road as the Chinese temples, because the immigrant communities were all crowded into the same small grid.\n\nStand at the front steps of Thian Hock Keng and look straight ahead. You are looking at the direction of a coastline that is no longer there.",
+    "sources": [
+      { "title": "Roots, National Heritage Board", "uri": "https://www.roots.gov.sg/" },
+      { "title": "Singapore Infopedia, National Library Board", "uri": "https://eresources.nlb.gov.sg/infopedia/" }
+    ],
+    "quest": {
+      "title": "Where The Sea Used To Be",
+      "intro": "The streets you are about to walk were the waterline, and the temples here were built to face ships that stopped arriving long ago. Follow the old shore inland.",
+      "difficulty": "standard",
+      "minutes": 30,
+      "tasks": [
+        { "title": "Reach the old shoreline", "description": "Get into the Kreta Ayer streets of Chinatown and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Chinatown.", "required": true },
+        { "title": "Read the field notes", "description": "Learn why a temple here faces a row of shophouses instead of the water.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Three faiths, one street", "description": "Photograph the facade of a temple or mosque on South Bridge Road from the public pavement, without entering or photographing worshippers.", "type": "photo", "criteria": "The photo shows the exterior facade of a temple or mosque, taken from street level, with no close-up of any identifiable person.", "required": true },
+        { "title": "What does Kreta Ayer mean?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "The name Kreta Ayer refers to what?", "options": ["Water carts that brought drinking water", "A canal dug by the colonial government", "The water bay where boats landed", "A well beneath the market"], "answerIndex": 0, "required": false },
+        { "title": "Record the market", "description": "Stand in the Kreta Ayer market streets and record twenty seconds of what you can hear.", "type": "soundscape", "criteria": "The recording contains outdoor street or market ambience such as voices, traffic, trolleys, kitchen or stall noise, recorded in the open rather than in a quiet room.", "required": false }
+      ]
+    }
+  },
+  "seed:botanic-gardens": {
+    "story": "A man known locally as Mad Ridley spent years walking these grounds with rubber seeds in his pockets, pressing them on planters who wanted nothing to do with him. Henry Nicholas Ridley became director here in 1888, and the herringbone cut he developed let a rubber tree be tapped for latex again and again without killing it.\n\nThat one technique turned Malaya into the centre of the world's rubber trade. The gardens themselves are older than his arrival: the Agri-Horticultural Society laid out this site from 1859, with Lawrence Niven shaping the lawns, lake and ridges that are still the bones of the place. In 2015 the gardens were inscribed as a UNESCO World Heritage Site.\n\nFind the old rubber trees near Ridley Hall and look at the bark. The diagonal scars cut into the trunk are the shape of the idea that paid for half a century of this city.",
+    "sources": [
+      { "title": "NParks: Singapore Botanic Gardens", "uri": "https://www.nparks.gov.sg/" },
+      { "title": "UNESCO World Heritage Centre", "uri": "https://whc.unesco.org/" },
+      { "title": "Singapore Infopedia, National Library Board", "uri": "https://eresources.nlb.gov.sg/infopedia/" }
+    ],
+    "quest": {
+      "title": "Mad Ridley's Cut",
+      "intro": "One stubborn botanist and one diagonal cut in a tree trunk changed the economy of a region. You are here to find the cut, and the lawn that was drawn before he arrived.",
+      "difficulty": "standard",
+      "minutes": 40,
+      "tasks": [
+        { "title": "Enter the gardens", "description": "Get inside the Singapore Botanic Gardens and check in.", "type": "gps", "criteria": "Player is within the arrival radius of the gardens.", "required": true },
+        { "title": "Read the field notes", "description": "Find out what Ridley was carrying around in his pockets, and why nobody wanted it.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph a tapped trunk", "description": "Find a rubber tree and photograph the diagonal tapping scars cut into its bark.", "type": "photo", "criteria": "The photo shows a close view of a tree trunk with diagonal cut lines, grooves or tapping scars in the bark.", "required": true },
+        { "title": "What did Ridley's herringbone cut allow?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "What did the herringbone tapping method make possible?", "options": ["Tapping a tree repeatedly without killing it", "Growing rubber trees from cuttings", "Shipping latex without it hardening", "Doubling the seeds a tree produced"], "answerIndex": 0, "required": false },
+        { "title": "Dawn chorus", "description": "Stand away from the paths and record twenty seconds of the garden's birds and insects.", "type": "soundscape", "criteria": "The recording contains outdoor natural ambience such as birdsong, insects, wind or leaves, rather than indoor or music.", "required": false }
+      ]
+    }
+  },
+  "seed:kampong-glam": {
+    "story": "The dark band running around the base of the golden dome is made of the bottoms of glass bottles. When Masjid Sultan was rebuilt in the 1920s, poorer members of the community could not fund marble, so they donated glass bottles, and the architect worked them into the structure so that every family's contribution is physically in the building.\n\nThe first mosque on this spot went up in 1824, after the area was allotted to Sultan Hussein Shah and to the Malay, Bugis and Arab communities who settled around him. The present building was designed by Denis Santry of Swan and Maclaren and completed in 1928. A short walk away, the 1840s palace built for Sultan Ali Iskandar Shah still stands, now the Malay Heritage Centre, and the district itself is thought to be named after the gelam tree that grew here.\n\nStand at the foot of the mosque and look up at the join between the dome and the drum it sits on. The glass is at eye-level height on the dome's base, and it catches light differently from the tile around it.",
+    "sources": [
+      { "title": "Roots, National Heritage Board", "uri": "https://www.roots.gov.sg/" },
+      { "title": "Singapore Infopedia, National Library Board", "uri": "https://eresources.nlb.gov.sg/infopedia/" }
+    ],
+    "quest": {
+      "title": "The Dome Of Bottles",
+      "intro": "Everyone photographs the gold. You are looking for the thin dark ring underneath it, where a community that could not afford marble put itself into the building instead.",
+      "difficulty": "standard",
+      "minutes": 30,
+      "tasks": [
+        { "title": "Arrive in Kampong Glam", "description": "Get to the streets around Masjid Sultan and check in.", "type": "gps", "criteria": "Player is within the arrival radius of Kampong Glam.", "required": true },
+        { "title": "Read the field notes", "description": "Find out what the dark band under the dome is made of before you try to see it.", "type": "history", "criteria": "Player has read or played the location story.", "required": true },
+        { "title": "Photograph the dome's base", "description": "From the public street outside, photograph the base of the golden dome where the dark band of glass sits.", "type": "photo", "criteria": "The photo shows a golden or gilded dome with a darker band or ring at its base, taken from outside the building, with no identifiable worshippers in close-up.", "required": true },
+        { "title": "What is set into the base of the dome?", "description": "Answer from the field notes.", "type": "quiz", "criteria": "Correct option selected.", "question": "What did poorer members of the community donate, now built into the dome's base?", "options": ["The ends of glass bottles", "Hand-painted ceramic tiles", "Coins from the Straits Settlements", "Teak offcuts from the shipyards"], "answerIndex": 0, "required": false },
+        { "title": "Read the shopfronts", "description": "Walk one side street and note a trade still being practised here that was here before the tourists.", "type": "observe", "criteria": "Player has walked a side street and observed an established local trade.", "required": false }
+      ]
+    }
+  }
+}

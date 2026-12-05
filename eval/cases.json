@@ -1,0 +1,34 @@
+{
+  "grave-wall": {
+    "place": { "name": "Fort Canning Park", "lat": 1.2954, "lng": 103.8465 },
+    "task": {
+      "title": "Find the wall made of graves",
+      "description": "Photograph the brick wall beside the old cemetery gates where the headstones were set into the masonry.",
+      "criteria": "The photo shows a brick or masonry wall with rectangular stone slabs or gravestones embedded in it, outdoors, in a park setting."
+    }
+  },
+  "merlion-cub": {
+    "place": { "name": "Merlion Park", "lat": 1.2868, "lng": 103.8545 },
+    "task": {
+      "title": "Photograph the cub",
+      "description": "Find the smaller second Merlion standing behind the famous one and photograph it instead.",
+      "criteria": "The photo shows a small Merlion statue, a lion-headed figure with a fish tail, clearly smaller than the main statue, outdoors near water or a promenade."
+    }
+  },
+  "dome-base": {
+    "place": { "name": "Kampong Glam", "lat": 1.3024, "lng": 103.8591 },
+    "task": {
+      "title": "Photograph the dome's base",
+      "description": "From the public street outside, photograph the base of the golden dome where the dark band of glass sits.",
+      "criteria": "The photo shows a golden or gilded dome with a darker band or ring at its base, taken from outside the building, with no identifiable worshippers in close-up."
+    }
+  },
+  "tapped-trunk": {
+    "place": { "name": "Singapore Botanic Gardens", "lat": 1.3138, "lng": 103.8159 },
+    "task": {
+      "title": "Photograph a tapped trunk",
+      "description": "Find a rubber tree and photograph the diagonal tapping scars cut into its bark.",
+      "criteria": "The photo shows a close view of a tree trunk with diagonal cut lines, grooves or tapping scars in the bark."
+    }
+  }
+}
