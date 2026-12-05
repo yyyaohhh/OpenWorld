@@ -1,22 +1,9 @@
-# OS & Editors
+node_modules
+dist
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/
+*.log
 
-# Dependencies & Build
-node_modules/
-dist/
-build/
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# Environment & Secrets
+# Every .env shape stays out of the repository; the example is the one exception.
 .env
 .env.*
 !.env.example
-
-# Logs
-*.log
